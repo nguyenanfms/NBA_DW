@@ -1,0 +1,11 @@
+-- Câu 1: Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Fact Team Game Count]),
+    5, [Measures].[Win Rate]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Team].[Conference].&[Western Conference],
+       [Dim Season].[Season Type].&[Regular Season],
+       [Dim Date].[Year Number].&[2022]);

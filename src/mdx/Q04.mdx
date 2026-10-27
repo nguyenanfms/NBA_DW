@@ -1,0 +1,9 @@
+-- Câu 4: Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Assists], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Assists]),
+    10, [Measures].[Avg Assists]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&[Playoffs]);

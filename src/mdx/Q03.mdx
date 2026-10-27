@@ -1,0 +1,9 @@
+-- Câu 3: Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?
+WITH
+SET [Conferences] AS
+  {[Dim Team].[Team Geography].[Conference].&[Western Conference]}
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY DrilldownLevel(DrilldownLevel([Conferences])) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23]);

@@ -1,0 +1,12 @@
+-- Câu 2: Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?
+SELECT
+  {[Measures].[Avg Points], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Team].[Division].&[Pacific], [Dim Team].[Division].&[Atlantic],
+     [Dim Team].[Division].&[Southeast]},
+    {[Dim Date].[Month Number].&[2023]&[1],
+     [Dim Date].[Month Number].&[2023]&[2],
+     [Dim Date].[Month Number].&[2023]&[3]}
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&[2023]);

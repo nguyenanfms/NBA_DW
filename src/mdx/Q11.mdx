@@ -1,0 +1,13 @@
+-- Câu 11: Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY TopCount(
+    Filter([Dim Arena].[Arena Name].[Arena Name].Members,
+           [Measures].[Fact Team Game Count] >= 50),
+    5, [Measures].[Avg Points]
+  ) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2015]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+)
+WHERE ([Fact Team Game].[Is Home].&[1]);

@@ -1,0 +1,12 @@
+-- Câu 15: Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo hai hướng Đông–Tây và Tây–Đông khác nhau thế nào?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win],
+   [Measures].[Win Rate], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]},
+    {([Dim Team].[Conference].&[Eastern Conference],
+      [Opponent].[Conference].&[Western Conference]),
+     ([Dim Team].[Conference].&[Western Conference],
+      [Opponent].[Conference].&[Eastern Conference])}
+  ) ON ROWS
+FROM [NBA DW];

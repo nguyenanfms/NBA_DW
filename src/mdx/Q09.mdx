@@ -1,0 +1,17 @@
+-- Câu 9: Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?
+WITH
+SET [Valid Games] AS
+  Filter(
+    NonEmpty([Fact Team Game].[Game Id].[Game Id].Members, [Measures].[Fact Team Game Count]),
+    [Measures].[Fact Team Game Count] = 2
+    AND [Measures].[Is Home] = 1
+    AND Count(NonEmpty([Dim Team].[Team Id].[Team Id].Members,
+                       [Measures].[Fact Team Game Count])) = 2
+    AND Count(NonEmpty([Dim Date].[Full Date].[Full Date].Members,
+                       [Measures].[Fact Team Game Count])) = 1
+  )
+SET [Top Games] AS TopCount([Valid Games], 10, [Measures].[Pts])
+SELECT
+  {[Measures].[Pts]} ON COLUMNS,
+  NON EMPTY CrossJoin([Top Games], [Dim Date].[Full Date].[Full Date].Members) ON ROWS
+FROM [NBA DW];

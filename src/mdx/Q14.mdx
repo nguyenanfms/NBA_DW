@@ -1,0 +1,17 @@
+-- Câu 14: Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?
+SELECT
+  {[Measures].[Player Count], [Measures].[Fact Team Game Count],
+   [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Player Count]),
+    10, [Measures].[Player Count]
+  ) ON ROWS
+FROM (
+  SELECT Filter(
+    [Dim Player].[Country].[Country].Members,
+    Trim([Dim Player].[Country].CurrentMember.Name) <> ''
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) <> 'USA'
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) <> 'UNKNOWN'
+  ) ON COLUMNS
+  FROM [NBA DW]
+);

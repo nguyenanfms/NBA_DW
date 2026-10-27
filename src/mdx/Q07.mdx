@@ -1,0 +1,20 @@
+-- Câu 7: Trong Regular Season mùa 2022–23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?
+SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY Generate(
+    [Dim Team].[Division].[Division].Members,
+    CrossJoin(
+      {[Dim Team].[Division].CurrentMember},
+      TopCount(
+        NonEmpty(
+          Exists([Dim Team].[Full Name].[Full Name].Members,
+                 {[Dim Team].[Division].CurrentMember}),
+          [Measures].[FG Accuracy]
+        ),
+        3, [Measures].[FG Accuracy]
+      )
+    )
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23],
+       [Dim Season].[Season Type].&[Regular Season]);

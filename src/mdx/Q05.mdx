@@ -1,0 +1,13 @@
+-- Câu 5: Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?
+SELECT
+  {[Measures].[Unique Games], [Measures].[Fact Team Game Count],
+   [Measures].[Fg3m Valid Count],
+   [Measures].[Avg 3PM]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Season].[Era Label].&[Early Pioneer Era],
+     [Dim Season].[Era Label].&[Jordan Era],
+     [Dim Season].[Era Label].&[Pace Space Era],
+     [Dim Season].[Era Label].&[3-Point Revolution Era]},
+    [Measures].[Avg 3PM], BDESC
+  ) ON ROWS
+FROM [NBA DW];

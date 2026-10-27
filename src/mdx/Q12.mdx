@@ -1,0 +1,9 @@
+-- Câu 12: Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?
+WITH
+SET [Years From 2020] AS
+  Filter([Dim Date].[Calendar Hierarchy].[Year Number].Members,
+         Val([Dim Date].[Calendar Hierarchy].CurrentMember.Name) >= 2020)
+SELECT
+  {[Measures].[Unique Games], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY DrilldownLevel([Years From 2020]) ON ROWS
+FROM [NBA DW];

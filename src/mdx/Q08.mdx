@@ -1,0 +1,17 @@
+-- Câu 8: Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?
+WITH
+MEMBER [Measures].[TOV In Wins] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&[1]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV In Losses] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&[0]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV Difference] AS
+  IIF(IsEmpty([Measures].[TOV In Wins]) OR IsEmpty([Measures].[TOV In Losses]),
+      NULL, [Measures].[TOV In Losses] - [Measures].[TOV In Wins]), FORMAT_STRING = '0.00'
+SELECT
+  {[Measures].[TOV In Wins], [Measures].[TOV In Losses], [Measures].[TOV Difference]} ON COLUMNS,
+  NON EMPTY Order([Dim Season].[Season Label].[Season Label].Members,
+                 [Dim Season].[Season Label].CurrentMember.Name, BDESC) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+);

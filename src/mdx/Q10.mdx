@@ -1,0 +1,7 @@
+-- Câu 10: Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Losses]} ON COLUMNS,
+  NON EMPTY {([Dim Team].[Full Name].&[Los Angeles Lakers],
+              [Opponent].[Full Name].&[Boston Celtics])} ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&[Playoffs]);

@@ -1,0 +1,13 @@
+-- Câu 6: Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Paint Points], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Team].[Full Name].&[Los Angeles Lakers],
+     [Dim Team].[Full Name].&[Golden State Warriors],
+     [Dim Team].[Full Name].&[Boston Celtics],
+     [Dim Team].[Full Name].&[Miami Heat],
+     [Dim Team].[Full Name].&[Denver Nuggets]},
+    [Measures].[Avg Paint Points], BDESC
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&[2023]);
