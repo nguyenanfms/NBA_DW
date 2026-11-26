@@ -1,0 +1,947 @@
+\chapter{QUÁ TRÌNH PHÂN TÍCH DỮ LIỆU (SSAS)}
+\section{Chuẩn bị công cụ}
+
+Để thực hiện được quá trình SSAS [4], cần chuẩn bị các công cụ sau:
+\begin{itemize}
+\item Visual Studio 2022 kèm tiện ích Microsoft Analysis Services Projects.
+\item Microsoft SQL Server 2022 có cài đặt Analysis Services (Multidimensional).
+\item Microsoft Excel (PivotTable) và SQL Server Management Studio.
+\end{itemize}
+
+\subsection{Cài đặt Microsoft Analysis Services Projects}
+
+\underline{\textbf{Bước 1}}: Mở phần mềm Visual Studio 2022, chọn \textit{Continue without code}.
+
+\reportfigure{ssas/install_01.jpg}{Chọn Continue without code từ màn hình bắt đầu của Visual Studio 2022.}
+
+\underline{\textbf{Bước 2}}: Ở tab \textit{Extensions}, chọn \textit{Manage Extensions}.
+
+\reportfigure{ssas/install_02.jpg}{Chọn Manage Extensions từ tab Extensions.}
+
+\underline{\textbf{Bước 3}}: Tìm kiếm từ khóa ``Microsoft Analysis Services Projects'' và chọn \textbf{Download} để tải tiện ích.
+
+\reportfigure{ssas/install_03.jpg}{Tìm kiếm extension và tải về cài đặt.}
+
+\underline{\textbf{Bước 4}}: Sau khi tải về và đóng Visual Studio, cửa sổ \textit{VSIX Installer} hiện lên khởi tạo quá trình cài đặt.
+
+\reportfigure{ssas/install_04.jpg}{Cửa sổ VSIX Installer khởi tạo quá trình cài đặt.}
+
+\underline{\textbf{Bước 5}}: Lựa chọn phiên bản Visual Studio cần tích hợp rồi nhấn \textbf{Install} để tiến hành cài đặt.
+
+\reportfigure{ssas/install_05.jpg}{Cài đặt Microsoft Analysis Services Projects.}
+
+\underline{\textbf{Bước 6}}: Khi cửa sổ thông báo \textit{Install Complete} hiện lên nghĩa là đã cài đặt thành công, nhấn \textbf{Close} để hoàn tất.
+
+\reportfigure{ssas/install_06.jpg}{Hoàn thành cài đặt Microsoft Analysis Services Projects.}
+
+\subsection{Cài đặt Analysis Services cho Microsoft SQL Server}
+
+\underline{\textbf{Bước 1}}: Mở SQL Server Installation Center từ Start hoặc chạy setup.exe trong thư mục bộ cài SQL Server 2022.
+
+\reportfigure{ssas/fig004.jpg}{SQL Server Installation Center.}
+
+\underline{\textbf{Bước 2}}: Trong tab Installation, chọn New SQL Server stand-alone installation or add features to an existing installation.
+
+\reportfigure{ssas/fig005.jpg}{Chọn chức năng cài đặt hoặc bổ sung tính năng SQL Server.}
+
+\underline{\textbf{Bước 3}}: Kiểm tra Install Rules.
+
+\reportfigure{ssas/fig006.jpg}{Install Rules: 4 kiểm tra đạt, 1 cảnh báo Windows Firewall.}
+
+\underline{\textbf{Bước 4}}: Tại Installation Type, chọn Perform a new installation of SQL Server 2022 để cài instance mới.
+
+\reportfigure{ssas/fig007.jpg}{Installation Type: instance SSAS2022 đã có Analysis Services bản Developer.}
+
+\underline{\textbf{Bước 5}}: Tại Edition, chọn Developer.
+
+\reportfigure{ssas/fig008.jpg}{Chọn SQL Server 2022 Developer Edition.}
+
+\underline{\textbf{Bước 6}}: Chấp nhận License Terms.
+
+\reportfigure{ssas/fig009.jpg}{Chấp nhận License Terms.}
+
+\underline{\textbf{Bước 7}}: Không chọn Azure Extension for SQL Server, sau đó nhấn Next.
+
+\reportfigure{ssas/fig010.jpg}{Không chọn Azure Extension for SQL Server.}
+
+\underline{\textbf{Bước 8}}: Ở Feature Selection, chọn Analysis Services rồi nhấn Next.
+
+\reportfigure{ssas/fig011.jpg}{Chọn tính năng Analysis Services.}
+
+\underline{\textbf{Bước 9}}: Tại Server Configuration, đặt Startup Type của SQL Server Analysis Services là Automatic.
+
+\reportfigure{ssas/fig012.jpg}{Cấu hình dịch vụ Analysis Services với Startup Type là Automatic.}
+
+\underline{\textbf{Bước 10}}: Ở Analysis Services Configuration, chọn Multidimensional and Data Mining Mode. Chọn Add Current User để thêm tài khoản quản trị SSAS.
+
+\reportfigure{ssas/fig013.jpg}{Chọn Multidimensional Mode và thêm tài khoản quản trị.}
+
+\underline{\textbf{Bước 11}}: Tại Ready to Install, kiểm tra phiên bản, tính năng Analysis Services và thông tin instance. Nhấn Install để bắt đầu cài đặt.
+
+\reportfigure{ssas/fig014.jpg}{Kiểm tra cấu hình tại Ready to Install.}
+
+\underline{\textbf{Bước 12}}: Theo dõi Installation Progress.
+
+\reportfigure{ssas/fig015.jpg}{Tiến trình cài đặt SQL Server Analysis Services.}
+
+\underline{\textbf{Bước 13}}: Kiểm tra màn hình Complete. Analysis Services có trạng thái Succeeded và thông báo Install successful, xác nhận cài đặt thành công.
+
+\reportfigure{ssas/fig016.jpg}{Cài đặt Analysis Services thành công với trạng thái Succeeded.}
+
+\section{Tạo mới project SSAS}
+
+Project nba\_datawarehouse\_ssas được tạo để xây dựng cube NBA DW từ kho dữ liệu NBA\_DW. Quá trình cấu hình gồm nguồn dữ liệu, khung nhìn dữ liệu nguồn, cube, dimensions, các độ đo và triển khai lên Analysis Services.
+
+
+\underline{\textbf{Bước 1}}: Trong Visual Studio, chọn Create a new project và template Analysis Services Multidimensional Project.
+
+\reportfigure{ssas/fig017.jpg}{Chọn template Analysis Services Multidimensional Project.}
+
+\underline{\textbf{Bước 2}}: Đặt tên project nba\_datawarehouse\_ssas, chọn thư mục lưu rồi tạo project.
+
+\reportfigure{ssas/fig018.jpg}{Đặt tên project nba\_datawarehouse\_ssas và chọn vị trí lưu.}
+
+\reportfigure{ssas/fig019.jpg}{Solution Explorer của project nba\_datawarehouse\_ssas.}
+
+\subsection{Xác định dữ liệu nguồn (Data Sources)}
+
+\underline{\textbf{Bước 1}}: Trong Solution Explorer, nhấp phải Data Sources → New Data Source. Tạo kết nối đến cơ sở dữ liệu NBA\_DW đã được nạp bằng SSIS.
+
+\underline{\textbf{Bước 2}}: Kết nối tới DESKTOP-AHL2RE7\textbackslash{}SQLEXPRESS, chọn database NBA\_DW và Windows Authentication. Chọn Test Connection để kiểm tra kết nối. Tại Impersonation Information, chọn Use the service account.
+
+\reportfigure{ssas/fig020.jpg}{Data Source Designer của nguồn dữ liệu NBA DW.}
+
+\reportfigure{ssas/fig021.jpg}{Kết nối tới database NBA\_DW bằng Windows Authentication và kiểm tra kết nối thành công.}
+
+\reportfigure{ssas/fig022.jpg}{Impersonation Information: sử dụng tài khoản dịch vụ Analysis Services để truy cập nguồn dữ liệu.}
+
+\subsection{Xác định khung nhìn dữ liệu nguồn (Data Source Views)}
+
+\underline{\textbf{Bước 1}}: Nhấp phải Data Source Views → New Data Source View; chọn Data Source vừa tạo.
+
+\underline{\textbf{Bước 2}}: Đưa fact\_team\_game, player\_game, dim\_date, dim\_season, dim\_team, dim\_arena và dim\_player vào DSV. Kiểm tra quan hệ khóa giữa fact và các dimension.
+
+\underline{\textbf{Bước 3}}: Named Query player\_game nối với fact\_team\_game theo game\_id và team\_id để bổ sung fact\_id, phục vụ liên kết dữ liệu cầu thủ với lượt đội–trận.
+
+\reportfigure{ssas/fig023.jpg}{Data Source View NBA DW với các bảng fact, dimensions và liên kết dữ liệu cầu thủ.}
+
+\reportfigure{ssas/fig024.jpg}{Named Query player\_game lấy fact\_id qua liên kết game\_id và team\_id với fact\_team\_game.}
+
+\subsection{Xây dựng khối (Cube)}
+
+\underline{\textbf{Bước 1}}: Nhấp phải Cubes → New Cube → Use existing tables. Chọn bảng fact\_team\_game làm bảng fact chính.
+
+\underline{\textbf{Bước 2}}: Trong Cube Wizard, chọn các measures từ fact và các bảng dimension, đặt tên cube NBA DW.
+
+\underline{\textbf{Bước 3}}: Mở Cube Structure để kiểm tra measure groups, measures và cube dimensions đã được thêm.
+
+\reportfigure{ssas/fig025.jpg}{Tổng quan Cube Structure của NBA DW với 4 measure groups và các cube dimensions.}
+
+\subsection{Xác định các chiều (Dimensions)}
+
+Các dimensions được cấu hình trong Dimension Structure với thuộc tính khóa, thuộc tính mô tả và các phân cấp phục vụ 15 câu truy vấn. Mục này trình bày các chiều không có phân cấp. Dim Date (phân cấp thời gian) và Dim Team (phân cấp địa lý) nằm ở mục 3.2.5.
+
+\subsubsection{Bảng Dim Season}
+
+\underline{\textbf{Bước 1}}: Kiểm tra Season Id, Season Display, Season Type, Era Name, Season Label và Era Label. Đây là các thuộc tính phục vụ lọc Regular Season, Playoffs, mùa 2022–23 và nhóm kỷ nguyên.
+
+\reportfigure{ssas/fig038.jpg}{Các thuộc tính của Dim Season và bảng nguồn dim\_season.}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig039.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig040.jpg}\end{minipage}\hfill
+\caption{Key Columns của Season Label (trái) và Era Label (phải) lấy từ dim\_season.}
+\end{figure}
+
+\subsubsection{Bảng Dim Arena}
+
+\underline{\textbf{Bước 1}}: Kiểm tra Arena Key, Arena Name, Team Id, Arena Capacity, City, Owner và Head Coach. Arena Name được dùng để nhóm kết quả câu truy vấn về sân.
+
+\reportfigure{ssas/fig041.jpg}{Các thuộc tính Dim Arena và bảng nguồn dim\_arena.}
+
+\reportfigure{ssas/fig042.jpg}{Key Columns của Arena Key sử dụng arena\_key từ bảng dim\_arena.}
+
+\subsubsection{Bảng Dim Player}
+
+\underline{\textbf{Bước 1}}: Kiểm tra Player Id, Full Name, Country, Position, Is Active cùng các thuộc tính chiều cao, cân nặng, năm thi đấu và draft. Country phục vụ lọc cầu thủ quốc tế.
+
+\reportfigure{ssas/fig043.jpg}{Các thuộc tính Dim Player và bảng nguồn dim\_player.}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig044.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig045.jpg}\end{minipage}\hfill
+\caption{Key Columns của Player Id (trái) và Country (phải) sử dụng player\_id và country từ dim\_player.}
+\end{figure}
+
+\subsubsection{Bảng Fact Team Game và chiều Opponent}
+
+\underline{\textbf{Bước 1}}: Trong fact dimension, kiểm tra Fact Id, Game Id, Team Id, Opponent Id, Date Key, Season Id, Arena Key, Is Home và Is Win.
+
+\underline{\textbf{Bước 2}}: Trong Cube, kiểm tra Opponent là vai trò thứ hai của Dim Team, dùng Opponent Id để phân tích đối đầu.
+
+\reportfigure{ssas/fig046.jpg}{Các thuộc tính của dimension Fact Team Game và bảng nguồn fact\_team\_game.}
+
+\reportfigure{ssas/fig047.jpg}{Key Columns của Fact Id sử dụng fact\_id từ bảng fact\_team\_game.}
+
+\reportfigure{ssas/fig048.jpg}{Quan hệ Regular của Opponent: cột team\_id của dim\_team liên kết với cột opponent\_id của fact\_team\_game, granularity là Team Id.}
+
+\subsection{Phân cấp bảng Dimensions}
+
+\subsubsection{Phân cấp bảng Dim Date}
+
+\underline{\textbf{Bước 1}}: Kiểm tra Date Key, Full Date, Year Number, Quarter Number, Month Number, Month Name, Day Of Week Name và Is Weekend trong Attributes.
+
+\underline{\textbf{Bước 2}}: Tạo Calendar Hierarchy theo thứ tự Year Number → Quarter Number → Month Number → Date Key; kiểm tra Attribute Relationships theo cùng cấp thời gian.
+
+\underline{\textbf{Bước 3}}: Đặt KeyColumns của Quarter Number là year\_number + quarter\_number; của Month Number là year\_number + month\_number. NameColumn của Month Number lấy month\_name, vì vậy Browser hiện January thay vì số 1.
+
+\reportfigure{ssas/fig026.jpg}{Các thuộc tính Dim Date và Calendar Hierarchy theo cấp năm, quý, tháng, ngày.}
+
+\reportfigure{ssas/fig027.jpg}{Quan hệ thuộc tính Dim Date: Date Key → Month Number → Quarter Number → Year Number.}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig028.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig029.jpg}\end{minipage}\hfill
+\caption{Month Number: Key Columns gồm year\_number + month\_number; Name Column là month\_name.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig030.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig031.jpg}\end{minipage}\hfill
+\caption{Quarter Number: Key Columns gồm year\_number + quarter\_number; Name Column là quarter\_number.}
+\end{figure}
+
+\subsubsection{Phân cấp bảng Dim Team}
+
+\underline{\textbf{Bước 1}}: Kiểm tra Team Id, Full Name, Abbreviation, City, State, Conference và Division.
+
+\underline{\textbf{Bước 2}}: Tạo Team Geography theo thứ tự Conference → Division → State → Team Id và kiểm tra Attribute Relationships.
+
+\reportfigure{ssas/fig032.jpg}{Các thuộc tính Dim Team và Team Geography theo cấp miền, phân khu, bang/tỉnh, đội.}
+
+\reportfigure{ssas/fig033.jpg}{Quan hệ thuộc tính Dim Team: Team Id → State → Division → Conference.}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig034.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig035.jpg}\end{minipage}\hfill
+\caption{Key Columns của Conference (trái) và Division (phải) lấy từ bảng dim\_team.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig036.jpg}\end{minipage}\hfill
+\begin{minipage}[c]{0.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.30\textheight,keepaspectratio]{images/ssas/fig037.jpg}\end{minipage}\hfill
+\caption{Key Columns của State (trái) và Team Id (phải) sử dụng state và team\_id từ dim\_team.}
+\end{figure}
+
+\subsection{Xác định độ đo (Measures)}
+
+\reportfigure{ssas/fig049.jpg}{Bảng Measures hiển thị tên, measure group, kiểu dữ liệu và phép tổng hợp của từng measure.}
+
+\textbf{Các độ đo tính toán:}
+
+\reportfigure{ssas/fig050.jpg}{Cấu hình calculated measure Win Rate: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig051.jpg}{Cấu hình calculated measure Avg Points: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig052.jpg}{Cấu hình calculated measure Avg Assists: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig053.jpg}{Cấu hình calculated measure Avg Plus Minus: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig054.jpg}{Cấu hình calculated measure Avg Turnovers: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig055.jpg}{Cấu hình calculated measure Avg 3PM: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig056.jpg}{Cấu hình calculated measure Avg 3PA: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig057.jpg}{Cấu hình calculated measure 3P Accuracy: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig058.jpg}{Cấu hình calculated measure 3P Attempt Share: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig059.jpg}{Cấu hình calculated measure Avg Paint Points: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig060.jpg}{Cấu hình calculated measure FG Accuracy: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig061.jpg}{Cấu hình calculated measure Avg Fast Break Points: công thức và định dạng hiển thị.}
+
+\reportfigure{ssas/fig062.jpg}{Cấu hình calculated measure Losses: công thức và định dạng hiển thị.}
+
+\subsection{Xác định quan hệ giữa chiều và độ đo (Dimension Usage)}
+
+\underline{\textbf{Bước 1}}: Mở tab Dimension Usage, kiểm tra mối liên hệ giữa từng measure group và các dimension Dim Date, Dim Team, Dim Season, Dim Arena, Dim Player, Fact Team Game và Opponent.
+
+\underline{\textbf{Bước 2}}: Player Distinct Count liên kết trực tiếp với Dim Player, Dim Team và Fact Team Game để xác định số cầu thủ theo đội.
+
+\reportfigure{ssas/fig063.jpg}{Dimension Usage của NBA DW: quan hệ giữa các dimensions và 4 measure groups.}
+
+\subsection{Chạy dự án SSAS}
+
+\underline{\textbf{Bước 1}}: Deploy project tới localhost\textbackslash{}SSAS2022 với database nba\_datawarehouse\_ssas. Cửa sổ Output ghi nhận triển khai thành công, không có lỗi hoặc cảnh báo.
+
+\underline{\textbf{Bước 2}}: Chọn Process Full cho database nba\_datawarehouse\_ssas để xử lý đồng bộ dimensions và cube. Cửa sổ Process Progress hiển thị Process succeeded.
+
+\underline{\textbf{Bước 3}}: Mở tab Browser, chọn Reconnect và kéo một dimension cùng một measure để xác nhận cube trả dữ liệu.
+
+\reportfigure{ssas/fig064.jpg}{Chọn Process Full cho toàn database nba\_datawarehouse\_ssas.}
+
+\reportfigure{ssas/fig065.jpg}{Process succeeded: toàn bộ dimensions, cube NBA DW và 4 measure groups đã xử lý thành công.}
+
+\reportfigure{ssas/fig066.jpg}{Deploy database nba\_datawarehouse\_ssas tới localhost\textbackslash{}SSAS2022 thành công với 0 lỗi, 0 cảnh báo.}
+
+\reportfigure{ssas/fig067.jpg}{Kiểm tra cube NBA DW trên Browser: số lượt đội–trận theo từng đội.}
+
+\section{Thực hiện các câu truy vấn}
+
+Ở chế độ kéo thả (Design Mode), SSAS Browser hỗ trợ thực hiện trực tiếp các phép cắt lát, lọc điều kiện và mở rộng phân cấp, còn các câu cần lọc Top N hoặc tập phức tạp (câu 1, 7, 9 và 14) yêu cầu tắt Design Mode để nhập truy vấn MDX [5] ngay trong giao diện Browser. Với mỗi câu truy vấn dưới đây, nhóm trình bày lần lượt cả ba cách thực hiện: thao tác trên Cube Browser, Excel PivotTable và câu lệnh MDX.
+
+\subsection{Câu truy vấn 1}
+\textbf{Câu hỏi:} Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Slice, dice, TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Conference = Western Conference; Season Type = Regular Season; Year Number = 2022.
+
+\textbf{Các trường và measures chính:} Team Full Name; Fact Team Game Count; Is Win; Win Rate.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Trong SSAS Browser, tắt Design Mode để chuyển sang trình soạn thảo văn bản và nhập mã MDX với điều kiện Year Number = 2022; Season Type = Regular Season; Conference = Western Conference. Thực thi để hiển thị Fact Team Game Count, Is Win, Win Rate.
+
+\reportfigure{ssas/fig068.jpg}{Câu 1: thực thi MDX hỗ trợ Top N trong SSAS Browser.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Full Name vào Rows; Fact Team Game Count, Is Win, Win Rate vào Values. Đặt bộ lọc Year Number = 2022; Season Type = Regular Season; Conference = Western Conference. Lọc Top 5 theo Win Rate và sắp xếp giảm dần.
+
+\reportfigure{ssas/fig069.jpg}{Kết quả và cấu hình Excel PivotTable, câu 1, ảnh 1.}
+
+\reportfigure{ssas/fig070.jpg}{Kết quả và cấu hình Excel PivotTable, câu 1, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Fact Team Game Count]),
+    5, [Measures].[Win Rate]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Team].[Conference].&[Western Conference],
+       [Dim Season].[Season Type].&[Regular Season],
+       [Dim Date].[Year Number].&[2022]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig071.jpg}{Kết quả MDX câu 01.}
+
+\subsection{Câu truy vấn 2}
+\textbf{Câu hỏi:} Trong các tháng 1, 2 và 3 năm 2023, 3 phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Dice, CrossJoin.
+
+\textbf{Phạm vi/bộ lọc:} Division = Pacific/Atlantic/Southeast; Year Number = 2023; Month Number = 1/2/3.
+
+\textbf{Các trường và measures chính:} Division; Month Number; Avg Points; Avg Plus Minus.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Division, Month Name và các độ đo Avg Points, Avg Plus Minus vào vùng Data. Đặt bộ lọc Year Number = 2023; chọn Pacific, Atlantic, Southeast và tháng 1, 2, 3, sau đó chọn Execute Query.
+
+\reportfigure{ssas/fig072.jpg}{Thao tác trên SSAS Browser, câu 2, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Division vào Rows; Month Name vào Columns; Avg Points, Avg Plus Minus vào Values. Đặt bộ lọc Year Number = 2023; chọn Pacific, Atlantic, Southeast và tháng 1, 2, 3.
+
+\reportfigure{ssas/fig073.jpg}{Kết quả và cấu hình Excel PivotTable, câu 2, ảnh 1.}
+
+\reportfigure{ssas/fig074.jpg}{Kết quả và cấu hình Excel PivotTable, câu 2, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Avg Points], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Team].[Division].&[Pacific], [Dim Team].[Division].&[Atlantic],
+     [Dim Team].[Division].&[Southeast]},
+    {[Dim Date].[Month Number].&[2023]&[1],
+     [Dim Date].[Month Number].&[2023]&[2],
+     [Dim Date].[Month Number].&[2023]&[3]}
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&[2023]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig075.jpg}{Kết quả MDX câu 02.}
+
+\subsection{Câu truy vấn 3}
+\textbf{Câu hỏi:} Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Drill-down, DrilldownLevel.
+
+\textbf{Phạm vi/bộ lọc:} Conference = Western Conference; Season Label = 2022-23.
+
+\textbf{Các trường và measures chính:} Team Geography (Conference → Division → State); Fact Team Game Count; Win Rate.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Team Geography, Conference và các độ đo Fact Team Game Count, Win Rate vào vùng Data. Đặt bộ lọc Season Label = 2022–23; Conference = Western Conference, sau đó chọn Execute Query. Mở phân cấp từ miền xuống phân khu, bang/tỉnh và đội.
+
+\reportfigure{ssas/fig076.jpg}{Thao tác trên SSAS Browser: chi tiết đến cấp đội, câu 3, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Team Geography vào Rows; Conference vào Columns; Fact Team Game Count, Win Rate vào Values. Đặt bộ lọc Season Label = 2022–23; Conference = Western Conference. Mở phân cấp từ miền xuống phân khu, bang/tỉnh và đội.
+
+\reportfigure{ssas/fig077.jpg}{Kết quả và cấu hình Excel PivotTable, câu 3, ảnh 1.}
+
+\reportfigure{ssas/fig078.jpg}{Kết quả và cấu hình Excel PivotTable, câu 3, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+WITH
+SET [Conferences] AS
+  {[Dim Team].[Team Geography].[Conference].&[Western Conference]}
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY DrilldownLevel(DrilldownLevel([Conferences])) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig079.jpg}{Kết quả MDX câu 03.}
+
+\subsection{Câu truy vấn 4}
+\textbf{Câu hỏi:} Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Slice, TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Season Type = Playoffs.
+
+\textbf{Các trường và measures chính:} Team Full Name; Fact Team Game Count; Avg Assists; Win Rate.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Full Name và các độ đo Fact Team Game Count, Avg Assists, Win Rate vào vùng Data. Đặt bộ lọc Season Type = Playoffs, sau đó chọn Execute Query. Lọc Top 10 theo Avg Assists, sắp xếp giảm dần.
+
+\reportfigure{ssas/fig080.jpg}{Thao tác trên SSAS Browser: bảng ứng viên trước khi chọn Top N thủ công, câu 4, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Full Name vào Rows; Fact Team Game Count, Avg Assists, Win Rate vào Values. Đặt bộ lọc Season Type = Playoffs. Lọc Top 10 theo Avg Assists, sắp xếp giảm dần.
+
+\reportfigure{ssas/fig081.jpg}{Kết quả và cấu hình Excel PivotTable, câu 4, ảnh 1.}
+
+\reportfigure{ssas/fig082.jpg}{Kết quả và cấu hình Excel PivotTable, câu 4, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Assists], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Assists]),
+    10, [Measures].[Avg Assists]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&[Playoffs]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig083.jpg}{Kết quả MDX câu 04.}
+
+\subsection{Câu truy vấn 5}
+\textbf{Câu hỏi:} Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua 4 kỷ nguyên NBA?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Roll-up theo Era Label.
+
+\textbf{Phạm vi/bộ lọc:} Era Label gồm 4 kỷ nguyên.
+
+\textbf{Các trường và measures chính:} Era Label; Unique Games; Fact Team Game Count; Fg3m Valid Count; Avg 3PM.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Era Label và các độ đo Unique Games, Fact Team Game Count, Fg3m Valid Count, Avg 3PM vào vùng Data. Đặt bộ lọc toàn bộ 4 kỷ nguyên, sau đó chọn Execute Query. Sắp xếp Avg 3PM giảm dần.
+
+\reportfigure{ssas/fig084.jpg}{Thao tác trên SSAS Browser, câu 5, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Era Label vào Rows; Unique Games, Fact Team Game Count, Fg3m Valid Count, Avg 3PM vào Values. Đặt bộ lọc toàn bộ 4 kỷ nguyên. Sắp xếp Avg 3PM giảm dần.
+
+\reportfigure{ssas/fig085.jpg}{Kết quả và cấu hình Excel PivotTable, câu 5, ảnh 1.}
+
+\reportfigure{ssas/fig086.jpg}{Kết quả và cấu hình Excel PivotTable, câu 5, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Unique Games], [Measures].[Fact Team Game Count],
+   [Measures].[Fg3m Valid Count],
+   [Measures].[Avg 3PM]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Season].[Era Label].&[Early Pioneer Era],
+     [Dim Season].[Era Label].&[Jordan Era],
+     [Dim Season].[Era Label].&[Pace Space Era],
+     [Dim Season].[Era Label].&[3-Point Revolution Era]},
+    [Measures].[Avg 3PM], BDESC
+  ) ON ROWS
+FROM [NBA DW];
+\end{lstlisting}
+
+\reportfigure{ssas/fig087.jpg}{Kết quả MDX câu 05.}
+
+\subsection{Câu truy vấn 6}
+\textbf{Câu hỏi:} Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Dice.
+
+\textbf{Phạm vi/bộ lọc:} Năm lịch 2023; Lakers/Warriors/Celtics/Heat/Nuggets.
+
+\textbf{Các trường và measures chính:} Team Full Name; Fact Team Game Count; Avg Paint Points; Avg Points.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Full Name và các độ đo Fact Team Game Count, Avg Paint Points, Avg Points vào vùng Data. Đặt bộ lọc Year Number = 2023; chọn Lakers, Warriors, Celtics, Heat, Nuggets, sau đó chọn Execute Query. Sắp xếp Avg Paint Points giảm dần.
+
+\reportfigure{ssas/fig088.jpg}{Thao tác trên SSAS Browser, câu 6, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Full Name vào Rows; Fact Team Game Count, Avg Paint Points, Avg Points vào Values. Đặt bộ lọc Year Number = 2023; chọn Lakers, Warriors, Celtics, Heat, Nuggets. Sắp xếp Avg Paint Points giảm dần.
+
+\reportfigure{ssas/fig089.jpg}{Kết quả và cấu hình Excel PivotTable, câu 6, ảnh 1.}
+
+\reportfigure{ssas/fig090.jpg}{Kết quả và cấu hình Excel PivotTable, câu 6, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Paint Points], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Team].[Full Name].&[Los Angeles Lakers],
+     [Dim Team].[Full Name].&[Golden State Warriors],
+     [Dim Team].[Full Name].&[Boston Celtics],
+     [Dim Team].[Full Name].&[Miami Heat],
+     [Dim Team].[Full Name].&[Denver Nuggets]},
+    [Measures].[Avg Paint Points], BDESC
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&[2023]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig091.jpg}{Kết quả MDX câu 06.}
+
+\subsection{Câu truy vấn 7}
+\textbf{Câu hỏi:} Trong Regular Season mùa 2022–23, 3 đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Drill-down, Generate, Exists, TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Season Label = 2022-23; Season Type = Regular Season; mỗi Division.
+
+\textbf{Các trường và measures chính:} Division; Team Full Name; FG Accuracy; Is Win.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Trong SSAS Browser, tắt Design Mode để chuyển sang trình soạn thảo văn bản và nhập mã MDX với điều kiện Season Label = 2022–23; Season Type = Regular Season. Thực thi để hiển thị FG Accuracy, Is Win.
+
+\reportfigure{ssas/fig092.jpg}{Câu 7: truy vấn MDX hỗ trợ lấy ba đội có FG Accuracy cao nhất ở từng phân khu.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Division, Full Name vào Rows; FG Accuracy, Is Win vào Values. Đặt bộ lọc Season Label = 2022–23; Season Type = Regular Season. Giữ 3 đội có FG Accuracy cao nhất trong từng Division.
+
+\reportfigure{ssas/fig093.jpg}{Kết quả và cấu hình Excel PivotTable, câu 7, ảnh 1.}
+
+\reportfigure{ssas/fig094.jpg}{Kết quả và cấu hình Excel PivotTable, câu 7, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY Generate(
+    [Dim Team].[Division].[Division].Members,
+    CrossJoin(
+      {[Dim Team].[Division].CurrentMember},
+      TopCount(
+        NonEmpty(
+          Exists([Dim Team].[Full Name].[Full Name].Members,
+                 {[Dim Team].[Division].CurrentMember}),
+          [Measures].[FG Accuracy]
+        ),
+        3, [Measures].[FG Accuracy]
+      )
+    )
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23],
+       [Dim Season].[Season Type].&[Regular Season]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig095.jpg}{Kết quả MDX câu 07.}
+
+\subsection{Câu truy vấn 8}
+\textbf{Câu hỏi:} Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Pivot.
+
+\textbf{Phạm vi/bộ lọc:} Year Number = 2018–2023; Is Win = 0/1.
+
+\textbf{Các trường và measures chính:} Season Label; Is Win; Avg Turnovers.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Season Label, Is Win và các độ đo Avg Turnovers vào vùng Data. Đặt bộ lọc Year Number hoặc cấp năm của Calendar Hierarchy = 2018–2023, sau đó chọn Execute Query. Cột 0 biểu diễn trận thua, cột 1 biểu diễn trận thắng.
+
+\reportfigure{ssas/fig096.jpg}{Thao tác trên SSAS Browser, câu 8, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Season Label vào Rows; Is Win vào Columns; Avg Turnovers vào Values. Đặt bộ lọc Year Number hoặc cấp năm của Calendar Hierarchy = 2018–2023. Cột 0 biểu diễn trận thua, cột 1 biểu diễn trận thắng.
+
+\reportfigure{ssas/fig097.jpg}{Excel PivotTable câu 8 sau khi làm mới dữ liệu; 0 là thua, 1 là thắng.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+WITH
+MEMBER [Measures].[TOV In Wins] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&[1]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV In Losses] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&[0]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV Difference] AS
+  IIF(IsEmpty([Measures].[TOV In Wins]) OR IsEmpty([Measures].[TOV In Losses]),
+      NULL, [Measures].[TOV In Losses] - [Measures].[TOV In Wins]), FORMAT_STRING = '0.00'
+SELECT
+  {[Measures].[TOV In Wins], [Measures].[TOV In Losses], [Measures].[TOV Difference]} ON COLUMNS,
+  NON EMPTY Order([Dim Season].[Season Label].[Season Label].Members,
+                 [Dim Season].[Season Label].CurrentMember.Name, BDESC) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+);
+\end{lstlisting}
+
+\reportfigure{ssas/fig098.jpg}{Kết quả MDX câu 08 sau khi Process Full, khớp Excel PivotTable ở cả sáu mùa.}
+
+\subsection{Câu truy vấn 9}
+\textbf{Câu hỏi:} 10 trận có tổng điểm 2 đội cao nhất là những trận nào và diễn ra ngày nào?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Filter, NonEmpty, TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Toàn bộ dữ liệu; chỉ trận có 2 đội, 1 đội nhà, một ngày.
+
+\textbf{Các trường và measures chính:} Game Id; Full Date; Pts; Fact Team Game Count.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Trong SSAS Browser, tắt Design Mode để chuyển sang trình soạn thảo văn bản và nhập mã MDX với điều kiện các trận hợp lệ có 2 lượt đội–trận, 2 đội, 1 ngày và 1 đội chủ nhà. Thực thi để hiển thị Pts.
+
+\reportfigure{ssas/fig099.jpg}{Câu 9: thực thi MDX hỗ trợ Top N trong SSAS Browser.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Game Id, Full Date vào Rows; Pts vào Values. Đặt bộ lọc các trận hợp lệ có 2 lượt đội–trận, 2 đội, 1 ngày và 1 đội chủ nhà. Kiểm tra điều kiện hợp lệ trước khi chọn 10 trận có tổng Pts cao nhất.
+
+\reportfigure{ssas/fig100.jpg}{Kết quả và cấu hình Excel PivotTable, câu 9, ảnh 1.}
+
+\reportfigure{ssas/fig101.jpg}{Kết quả và cấu hình Excel PivotTable, câu 9, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+WITH
+SET [Valid Games] AS
+  Filter(
+    NonEmpty([Fact Team Game].[Game Id].[Game Id].Members, [Measures].[Fact Team Game Count]),
+    [Measures].[Fact Team Game Count] = 2
+    AND [Measures].[Is Home] = 1
+    AND Count(NonEmpty([Dim Team].[Team Id].[Team Id].Members,
+                       [Measures].[Fact Team Game Count])) = 2
+    AND Count(NonEmpty([Dim Date].[Full Date].[Full Date].Members,
+                       [Measures].[Fact Team Game Count])) = 1
+  )
+SET [Top Games] AS TopCount([Valid Games], 10, [Measures].[Pts])
+SELECT
+  {[Measures].[Pts]} ON COLUMNS,
+  NON EMPTY CrossJoin([Top Games], [Dim Date].[Full Date].[Full Date].Members) ON ROWS
+FROM [NBA DW];
+\end{lstlisting}
+
+\reportfigure{ssas/fig102.jpg}{Kết quả MDX câu 09.}
+
+\subsection{Câu truy vấn 10}
+\textbf{Câu hỏi:} Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Role-playing dimension.
+
+\textbf{Phạm vi/bộ lọc:} Team LAL; Opponent BOS; Season Type Playoffs.
+
+\textbf{Các trường và measures chính:} Team Full Name; Opponent Full Name; Fact Team Game Count; Is Win; Losses.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Dim Team Full Name, Opponent Full Name và các độ đo Fact Team Game Count, Is Win, Losses vào vùng Data. Đặt bộ lọc Dim Team Abbreviation = LAL; Opponent Abbreviation = BOS; Season Type = Playoffs, sau đó chọn Execute Query.
+
+\reportfigure{ssas/fig103.jpg}{Thao tác trên SSAS Browser, câu 10, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Dim Team Full Name, Opponent Full Name vào Rows; Fact Team Game Count, Is Win, Losses vào Values. Đặt bộ lọc Dim Team Abbreviation = LAL; Opponent Abbreviation = BOS; Season Type = Playoffs.
+
+\reportfigure{ssas/fig104.jpg}{Kết quả và cấu hình Excel PivotTable, câu 10, ảnh 1.}
+
+\reportfigure{ssas/fig105.jpg}{Kết quả và cấu hình Excel PivotTable, câu 10, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Losses]} ON COLUMNS,
+  NON EMPTY {([Dim Team].[Full Name].&[Los Angeles Lakers],
+              [Opponent].[Full Name].&[Boston Celtics])} ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&[Playoffs]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig106.jpg}{Kết quả MDX câu 10.}
+
+\subsection{Câu truy vấn 11}
+\textbf{Câu hỏi:} Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Filter trước TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Is Home = 1; Year Number = 2015–2023; số trận nhà >= 50.
+
+\textbf{Các trường và measures chính:} Arena Name; Fact Team Game Count; Avg Points.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Arena Name và các độ đo Fact Team Game Count, Avg Points vào vùng Data. Đặt bộ lọc Year Number = 2015–2023; Is Home = 1, sau đó chọn Execute Query. Giữ sân có ít nhất 50 lượt đội–trận sân nhà trước khi chọn Top 5 theo Avg Points.
+
+\reportfigure{ssas/fig107.jpg}{Thao tác trên SSAS Browser: bảng ứng viên trước khi chọn Top N thủ công, câu 11, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Arena Name vào Rows; Fact Team Game Count, Avg Points vào Values. Đặt bộ lọc Year Number = 2015–2023; Is Home = 1. Giữ sân có ít nhất 50 lượt đội–trận sân nhà trước khi chọn Top 5 theo Avg Points.
+
+\reportfigure{ssas/fig108.jpg}{Excel PivotTable câu 11, ảnh 1.}
+
+\reportfigure{ssas/fig109.jpg}{Excel PivotTable câu 11, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY TopCount(
+    Filter([Dim Arena].[Arena Name].[Arena Name].Members,
+           [Measures].[Fact Team Game Count] >= 50),
+    5, [Measures].[Avg Points]
+  ) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2015]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+)
+WHERE ([Fact Team Game].[Is Home].&[1]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig110.jpg}{Kết quả MDX câu 11 sau khi Process Full, khớp Excel PivotTable.}
+
+\subsection{Câu truy vấn 12}
+\textbf{Câu hỏi:} Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Drill-down.
+
+\textbf{Phạm vi/bộ lọc:} Year Number >= 2020.
+
+\textbf{Các trường và measures chính:} Calendar Hierarchy: Year Number → Quarter Number; Unique Games; Avg Points.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Year Number, Quarter Number và các độ đo Unique Games, Avg Points vào vùng Data. Đặt bộ lọc các năm từ 2020, sau đó chọn Execute Query. Mở từng năm xuống cấp quý.
+
+\reportfigure{ssas/fig111.jpg}{Thao tác trên SSAS Browser, câu 12, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Calendar Hierarchy vào Rows; Unique Games, Avg Points vào Values. Đặt bộ lọc các năm từ 2020. Mở từng năm xuống cấp quý.
+
+\reportfigure{ssas/fig112.jpg}{Kết quả và cấu hình Excel PivotTable, câu 12, ảnh 1.}
+
+\reportfigure{ssas/fig113.jpg}{Kết quả và cấu hình Excel PivotTable, câu 12, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+WITH
+SET [Years From 2020] AS
+  Filter([Dim Date].[Calendar Hierarchy].[Year Number].Members,
+         Val([Dim Date].[Calendar Hierarchy].CurrentMember.Name) >= 2020)
+SELECT
+  {[Measures].[Unique Games], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY DrilldownLevel([Years From 2020]) ON ROWS
+FROM [NBA DW];
+\end{lstlisting}
+
+\reportfigure{ssas/fig114.jpg}{Kết quả MDX câu 12.}
+
+\subsection{Câu truy vấn 13}
+\textbf{Câu hỏi:} Trong mùa 2022–23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội–trận cao nhất?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Slice, TopCount.
+
+\textbf{Phạm vi/bộ lọc:} Season Label = 2022-23; Season Type = All.
+
+\textbf{Các trường và measures chính:} Team Full Name; Avg Fast Break Points; Avg Points; Win Rate.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Full Name và các độ đo Avg Fast Break Points, Avg Points, Win Rate vào vùng Data. Đặt bộ lọc Season Label = 2022–23, sau đó chọn Execute Query. Lọc Top 10 theo Avg Fast Break Points và sắp xếp giảm dần.
+
+\reportfigure{ssas/fig115.jpg}{Thao tác trên SSAS Browser: bảng ứng viên trước khi chọn Top N thủ công, câu 13, ảnh 1.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Full Name vào Rows; Avg Fast Break Points, Avg Points, Win Rate vào Values. Đặt bộ lọc Season Label = 2022–23. Lọc Top 10 theo Avg Fast Break Points và sắp xếp giảm dần.
+
+\reportfigure{ssas/fig116.jpg}{Kết quả và cấu hình Excel PivotTable, câu 13, ảnh 1.}
+
+\reportfigure{ssas/fig117.jpg}{Kết quả và cấu hình Excel PivotTable, câu 13, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Avg Fast Break Points], [Measures].[Avg Points], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Fast Break Points]),
+    10, [Measures].[Avg Fast Break Points]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23]);
+\end{lstlisting}
+
+\reportfigure{ssas/fig118.jpg}{Kết quả MDX câu 13.}
+
+\subsection{Câu truy vấn 14}
+\textbf{Câu hỏi:} 10 đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} Many-to-many, distinct count.
+
+\textbf{Phạm vi/bộ lọc:} Country khác USA, Unknown và trống; không lọc thời gian.
+
+\textbf{Các trường và measures chính:} Team Full Name; Player Count; Fact Team Game Count; Is Win; Win Rate.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Trong SSAS Browser, tắt Design Mode để chuyển sang trình soạn thảo văn bản và nhập mã MDX với điều kiện Country khác USA, rỗng và Unknown. Thực thi để hiển thị Player Count, Fact Team Game Count, Is Win, Win Rate.
+
+\reportfigure{ssas/fig119.jpg}{Câu 14: thực thi MDX hỗ trợ Top N trong Browser.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Full Name vào Rows; Player Count, Fact Team Game Count, Is Win, Win Rate vào Values. Đặt bộ lọc Country khác USA, rỗng và Unknown. Lọc Top 10 theo Player Count.
+
+\reportfigure{ssas/fig120.jpg}{Câu 14: kết quả Excel PivotTable.}
+
+\reportfigure{ssas/fig121.jpg}{Câu 14: cấu hình các trường trong Excel PivotTable.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Player Count], [Measures].[Fact Team Game Count],
+   [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Player Count]),
+    10, [Measures].[Player Count]
+  ) ON ROWS
+FROM (
+  SELECT Filter(
+    [Dim Player].[Country].[Country].Members,
+    Trim([Dim Player].[Country].CurrentMember.Name) <> ''
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) <> 'USA'
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) <> 'UNKNOWN'
+  ) ON COLUMNS
+  FROM [NBA DW]
+);
+\end{lstlisting}
+
+\reportfigure{ssas/fig122.jpg}{Kết quả MDX câu 14.}
+
+\subsection{Câu truy vấn 15}
+\textbf{Câu hỏi:} Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo 2 hướng Đông–Tây và Tây–Đông khác nhau thế nào?
+
+\textbf{Thao tác OLAP và hàm hỗ trợ:} CrossJoin, role-playing dimension.
+
+\textbf{Phạm vi/bộ lọc:} Năm 2018–2023; Team Eastern/Opponent Western và chiều ngược lại.
+
+\textbf{Các trường và measures chính:} Year Number; Team Conference; Opponent Conference; Fact Team Game Count; Is Win; Win Rate; Avg Plus Minus.
+
+\subsubsection{Thao tác trên Cube}
+
+\underline{\textit{Tóm tắt bước làm}}: Kéo Year Number và các độ đo Fact Team Game Count, Is Win, Win Rate, Avg Plus Minus vào vùng Data. Đặt bộ lọc Year Number = 2018–2023; Conference và Opponent Conference khác miền, sau đó chọn Execute Query. Lần lượt thực hiện Đông–Tây và Tây–Đông.
+
+\reportfigure{ssas/fig123.jpg}{Thao tác trên SSAS Browser, câu 15, ảnh 1.}
+
+\reportfigure{ssas/fig124.jpg}{Thao tác trên SSAS Browser, câu 15, ảnh 2.}
+
+\subsubsection{Pivot Table}
+
+\underline{\textit{Tóm tắt bước làm}}: Đưa Year Number vào Rows; Fact Team Game Count, Is Win, Win Rate, Avg Plus Minus vào Values. Đặt bộ lọc Year Number = 2018–2023; Conference và Opponent Conference khác miền. Lần lượt thực hiện Đông–Tây và Tây–Đông.
+
+\reportfigure{ssas/fig125.jpg}{Kết quả và cấu hình Excel PivotTable, câu 15, ảnh 1.}
+
+\reportfigure{ssas/fig126.jpg}{Kết quả và cấu hình Excel PivotTable, câu 15, ảnh 2.}
+
+\reportneedspace{115bp}
+\subsubsection{MDX}
+\underline{\smash{\textit{Câu truy vấn MDX}}\vphantom{t}}:
+
+\begin{lstlisting}[language=MDX]
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win],
+   [Measures].[Win Rate], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]},
+    {([Dim Team].[Conference].&[Eastern Conference],
+      [Opponent].[Conference].&[Western Conference]),
+     ([Dim Team].[Conference].&[Western Conference],
+      [Opponent].[Conference].&[Eastern Conference])}
+  ) ON ROWS
+FROM [NBA DW];
+\end{lstlisting}
+
+\reportfigure{ssas/fig127.jpg}{Kết quả MDX câu 15.}

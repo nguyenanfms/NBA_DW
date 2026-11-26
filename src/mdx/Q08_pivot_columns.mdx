@@ -1,0 +1,10 @@
+-- Q08 (bước 2). Cùng phép phân tích mất bóng trung bình theo mùa,
+-- chuyển Is Win sang cột để minh họa thao tác pivot.
+SELECT
+  CrossJoin({[Fact Team Game].[Is Win].&[0], [Fact Team Game].[Is Win].&[1]},
+    {[Measures].[Avg Turnovers]}) ON COLUMNS,
+  NON EMPTY [Dim Season].[Season Label].[Season Label].Members ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+);

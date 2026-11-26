@@ -1,0 +1,10 @@
+-- Video variant: all qualifying teams, not Top N. Use the same question in SSAS and Excel.
+-- Q13; cube NBA DW; run in SSMS Analysis Services / New Query / MDX.
+SELECT
+  {[Measures].[Avg Fast Break Points], [Measures].[Avg Points], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY Order(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Fast Break Points]),
+    [Measures].[Avg Fast Break Points], BDESC
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23]);

@@ -1,0 +1,54 @@
+\chapter*{BẢNG PHÂN CÔNG CÔNG VIỆC}
+\addcontentsline{toc}{chapter}{BẢNG PHÂN CÔNG CÔNG VIỆC}
+\begingroup
+\definecolor{tablegold}{RGB}{255,230,153}
+\renewcommand{\arraystretch}{1.38}
+\setlength{\tabcolsep}{5bp}
+\begin{center}
+\captionof*{table}{\textit{Bảng phân công công việc.}}\vspace{2bp}
+\begin{tabular}{|>{\centering\arraybackslash}p{0.12\linewidth}|p{0.39\linewidth}|>{\centering\arraybackslash}p{0.20\linewidth}|>{\centering\arraybackslash}p{0.20\linewidth}|}
+\hline
+\multicolumn{2}{|>{\columncolor{tabletitle}}c|}{} & \multicolumn{2}{>{\columncolor{tabletitle}}c|}{\textbf{Thành viên}} \\
+\hhline{|>{\arrayrulecolor{tabletitle}}-->{\arrayrulecolor{black}}|--|}
+\multicolumn{2}{|>{\columncolor{tabletitle}}c|}{\smash{\raisebox{1.2ex}{\textbf{Tên công việc}}}} & \reportcell{tablehead}{\StudentOne} & \reportcell{tablehead}{\StudentTwo} \\\hline
+\multicolumn{2}{|l|}{Lựa chọn đề tài và tìm dataset} & x & x \\\hline
+\multicolumn{2}{|l|}{Mô tả dữ liệu và làm sạch dữ liệu} & x & x \\\hline
+\multicolumn{2}{|l|}{Thiết kế kho dữ liệu} & x & x \\\hline
+\cellcolor{tablehead} & Nạp các bảng Dim và bảng cầu nối &  & x \\\cline{2-4}
+\cellcolor{tablehead}\smash{\raisebox{1.3ex}{\textbf{SSIS}}} & Nạp bảng Fact và kiểm tra dữ liệu & x &  \\\hline
+\cellcolor{tablehead} & Xây dựng cube & x &  \\\cline{2-4}
+\cellcolor{tablehead} & Truy vấn trên SSAS Browser &  & x \\\cline{2-4}
+\cellcolor{tablehead} & Truy vấn bằng Pivot Excel &  & x \\\cline{2-4}
+\cellcolor{tablehead}\smash{\raisebox{4.2ex}{\textbf{SSAS}}} & Truy vấn bằng MDX & x &  \\\hline
+\cellcolor{tablehead} & Power BI & x &  \\\cline{2-4}
+\cellcolor{tablehead}\smash{\raisebox{1.3ex}{\textbf{Báo biểu}}} & Google Data Studio &  & x \\\hline
+\cellcolor{tablehead} & Tiền xử lý và thống kê dữ liệu & x &  \\\cline{2-4}
+\cellcolor{tablehead} & Trực quan hóa dữ liệu & x &  \\\cline{2-4}
+\cellcolor{tablehead} & Thuật toán Logistic Regression & x &  \\\cline{2-4}
+\cellcolor{tablehead} & Thuật toán LightGBM & x &  \\\cline{2-4}
+\cellcolor{tablehead}\smash{\raisebox{4.6ex}{\parbox{\linewidth}{\centering\textbf{Data}\\\textbf{Mining}}}} & Thuật toán LSTM & x &  \\\hline
+\cellcolor{tablehead} & Tạo khung báo cáo & x &  \\\cline{2-4}
+\cellcolor{tablehead}\smash{\raisebox{1.3ex}{\textbf{Báo cáo}}} & Viết báo cáo & x & x \\\hline
+\rowcolor{tablegold}\multicolumn{2}{|c|}{\textbf{Đánh giá hoàn thành công việc}} & \textbf{100\%} & \textbf{100\%} \\\hline
+\end{tabular}
+\end{center}
+\endgroup
+
+\chapter*{TÀI LIỆU THAM KHẢO}
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\begingroup\sloppy
+\begin{enumerate}
+\item Walsh, W. (2023). \textit{NBA Basketball Database} [Bộ dữ liệu]. Kaggle. \url{https://www.kaggle.com/datasets/wyattowalsh/basketball}
+\item Kimball, R., \& Ross, M. (2013). \textit{The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling} (3rd ed.). Wiley.
+\item Microsoft. (2024). \textit{SQL Server Integration Services (SSIS) documentation}. Microsoft Learn. \url{https://learn.microsoft.com/en-us/sql/integration-services/sql-server-integration-services}
+\item Microsoft. (2024). \textit{Analysis Services multidimensional modeling documentation}. Microsoft Learn. \url{https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/multidimensional-model-databases-ssas}
+\item Microsoft. (2024). \textit{MDX query fundamentals (Analysis Services)}. Microsoft Learn. \url{https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/mdx/mdx-query-fundamentals-analysis-services}
+\item Microsoft. (2024). \textit{Power BI documentation}. Microsoft Learn. \url{https://learn.microsoft.com/en-us/power-bi/}
+\item Google. (2024). \textit{Looker Studio Help}. Google Support. \url{https://support.google.com/looker-studio}
+\item Cox, D. R. (1958). The regression analysis of binary sequences. \textit{Journal of the Royal Statistical Society: Series B (Methodological)}, 20(2), 215--242.
+\item Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., \ldots, \& Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. \textit{Journal of Machine Learning Research}, 12, 2825--2830.
+\item Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., \& Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. \textit{Advances in Neural Information Processing Systems}, 30, 3146--3154.
+\item Hochreiter, S., \& Schmidhuber, J. (1997). Long short-term memory. \textit{Neural Computation}, 9(8), 1735--1780.
+\item Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., \ldots, \& Chintala, S. (2019). PyTorch: An imperative style, high-performance deep learning library. \textit{Advances in Neural Information Processing Systems}, 32, 8024--8035.
+\end{enumerate}
+\endgroup

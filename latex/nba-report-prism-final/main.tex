@@ -1,0 +1,21 @@
+% !TEX program = xelatex
+\documentclass[12pt,letterpaper]{report}
+\input{preamble}
+\begin{document}
+\input{frontmatter}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{MỤC LỤC}
+\tableofcontents
+\input{glossary}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC BẢNG}
+\listoftables
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}
+\listoffigures
+\clearpage
+\input{chapters/01-introduction}
+\input{chapters/02-ssis}
+\input{chapters/03-ssas}
+\input{chapters/04-reporting}
+\input{chapters/05-data-mining}
+\input{chapters/06-conclusion}
+\input{chapters/07-backmatter}
+\end{document}

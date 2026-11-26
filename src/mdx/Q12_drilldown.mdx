@@ -1,0 +1,10 @@
+-- Q12 (bước drill-down). Từ năm 2020, mở từng năm xuống cấp quý
+-- để so số trận duy nhất và điểm trung bình.
+WITH
+SET [Years From 2020] AS
+  Filter([Dim Date].[Calendar Hierarchy].[Year Number].Members,
+         Val([Dim Date].[Calendar Hierarchy].CurrentMember.Name) >= 2020)
+SELECT
+  {[Measures].[Unique Games], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY DrilldownLevel([Years From 2020]) ON ROWS
+FROM [NBA DW];

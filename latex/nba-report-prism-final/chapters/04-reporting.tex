@@ -1,0 +1,255 @@
+\chapter{QUÁ TRÌNH LẬP BÁO BIỂU (POWER BI VÀ GOOGLE DATA STUDIO)}
+\section{Chuẩn bị công cụ}
+
+Để thực hiện quá trình lập báo biểu, cần chuẩn bị các công cụ sau:
+\begin{itemize}
+\item Microsoft Power BI Desktop [6].
+\item Google Data Studio (đã đổi tên thành Looker Studio ở phiên bản mới nhất; trong báo cáo nhóm giữ tên gọi Google Data Studio để thống nhất với đề bài) [7] và Google Sheets.
+\end{itemize}
+\subsection{Power BI}
+Vào Microsoft Store, tìm kiếm Power BI Desktop và tiến hành cài đặt.
+
+\reportfigure{reporting/powerbi_version.jpg}{Tìm kiếm và cài đặt Power BI Desktop.}
+
+\subsection{Google Data Studio}
+Google Data Studio (Looker Studio) chạy trên trình duyệt và không kết nối được trực tiếp đến SQL Server cục bộ. Vì vậy dữ liệu được trích xuất từ NBA\_DW ra CSV, đưa lên Google Sheets rồi dùng làm nguồn cho báo cáo.
+
+\reportfigure{reporting/Google_Data_Studio.png}{Công cụ Google Data Studio.}
+
+
+\section{Quá trình lập báo biểu bằng công cụ Power BI}
+
+\subsection{Báo biểu 1}
+\textbf{Tên báo biểu:} Xếp hạng tỷ lệ thắng.
+
+\textbf{Câu hỏi:} Trong Regular Season 2022–23, 10 đội nào có tỷ lệ thắng cao nhất?
+
+\underline{\textbf{Bước 1}}: Chọn Home → Get Data → SQL Server Analysis Services database → Connect.
+
+\reportfigure{reporting/fig001.jpg}{Chọn nguồn SQL Server Analysis Services database.}
+
+\underline{\textbf{Bước 2}}: Nhập Server localhost\textbackslash{}SSAS2022 và Database nba\_datawarehouse\_ssas. Chọn Import → OK.
+
+\reportfigure{reporting/fig002.jpg}{Nhập máy chủ, database và chọn Import.}
+
+\underline{\textbf{Bước 3}}: Trong Navigator, chọn Team, Conference, Division, Season Label, Season Type và Win Rate từ cube NBA DW. Chọn Transform Data.
+
+\reportfigure{reporting/fig003.jpg}{Chọn trường trong Navigator và mở Transform Data.}
+
+\underline{\textbf{Bước 4}}: Lọc 2022-23 và Regular Season. Đổi Team, Conference, Division thành Tên Đội, Miền, Phân Khu và đặt Win Rate là Decimal Number. Chọn Close \& Apply.
+
+\reportfigure{reporting/fig004.jpg}{Lọc mùa, đổi tên và kiểu dữ liệu trong Power Query trước khi Close \& Apply.}
+
+\underline{\textbf{Bước 5}}: Tạo biểu đồ thanh ngang. Đặt Tên Đội ở Y-axis và Win Rate ở X-axis. Lọc Top 10 theo Win Rate, sắp xếp giảm dần và hiển thị tỷ lệ theo phần trăm.
+
+\reportfigure{reporting/fig005.jpg}{Cấu hình biểu đồ thanh với Tên Đội và Win Rate.}
+
+\underline{\textbf{Bước 6}}: Thêm slicer Miền → Phân Khu và bảng Team Details gồm Tên Đội, Miền, Phân Khu. Chọn một thanh để lọc bảng chi tiết.
+
+\dashboardfigure{reporting/fig006.jpg}{Giao diện hoàn chỉnh report 1 trên Power BI.}
+
+\underline{\textbf{Bước 7}}: Chọn File → Export → Export to PDF.
+
+\underline{\textbf{Bước 8}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig007.jpg}{Báo biểu 1 sau khi xuất PDF, với bộ lọc Eastern Conference đang bật.}
+
+\subsection{Báo biểu 2}
+\textbf{Tên báo biểu:} So sánh điểm sân nhà và sân khách.
+
+\textbf{Câu hỏi:} Trong Regular Season 2022–23, mỗi đội ghi trung bình bao nhiêu điểm trên sân nhà và sân khách?
+
+\underline{\textbf{Bước 1}}: Chọn Home → Get Data → SQL Server Analysis Services database → Connect.
+
+\reportfigure{reporting/fig008.jpg}{Chọn nguồn SQL Server Analysis Services database.}
+
+\underline{\textbf{Bước 2}}: Nhập Server localhost\textbackslash{}SSAS2022 và Database nba\_datawarehouse\_ssas. Chọn Import → OK.
+
+\reportfigure{reporting/fig009.jpg}{Nhập máy chủ, database và chọn Import.}
+
+\underline{\textbf{Bước 3}}: Trong Navigator, chọn Team, Season Label, Season Type, Is Home và Avg Points từ cube NBA DW. Chọn Transform Data.
+
+\reportfigure{reporting/fig010.jpg}{Chọn trường trong Navigator và mở Transform Data.}
+
+\underline{\textbf{Bước 4}}: Lọc 2022-23 và Regular Season. Đổi Is Home thành Venue và chuẩn hóa 0 thành Away, 1 thành Home. Đặt Avg Points là Decimal Number rồi chọn Close \& Apply.
+
+\reportfigure{reporting/fig011.jpg}{Lọc mùa, đổi tên và kiểu dữ liệu trong Power Query trước khi Close \& Apply.}
+
+\reportneedspace{115bp}
+\underline{\textbf{Bước 5}}: Chọn New measure và tạo ba độ đo sau. Mỗi đội có một dòng cho mỗi Venue.
+
+\begin{lstlisting}[language=DAX]
+Home Avg Points =
+    CALCULATE (
+        MAX ( 'NBA DW'[Avg Points] ),
+        'NBA DW'[Venue] = "Home"
+    )
+
+Away Avg Points =
+    CALCULATE (
+        MAX ( 'NBA DW'[Avg Points] ),
+        'NBA DW'[Venue] = "Away"
+    )
+
+Home Away Difference = [Home Avg Points] - [Away Avg Points]
+\end{lstlisting}
+
+\reportfigure{reporting/fig012.jpg}{Công thức Home Avg Points, Away Avg Points và độ đo chênh lệch H\_A Difference.}
+
+\underline{\textbf{Bước 6}}: Tạo biểu đồ cột nhóm với Team ở X-axis, Avg Points ở Y-axis và Venue ở Legend.
+
+\reportfigure{reporting/fig013.jpg}{Cấu hình biểu đồ cột nhóm với Tên Đội, Avg Points và Venue.}
+
+\underline{\textbf{Bước 7}}: Tạo biểu đồ thanh ngang với Team ở Y-axis và Home Away Difference ở X-axis. Thêm Home Avg Points và Away Avg Points vào Tooltips.
+
+\reportfigure{reporting/fig014.jpg}{Thêm biểu đồ chênh lệch Home − Away.}
+
+\dashboardfigure{reporting/fig015.jpg}{Giao diện hoàn chỉnh report 2 trên Power BI.}
+
+\underline{\textbf{Bước 8}}: Chọn File → Export → Export to PDF.
+
+\reportfigure{reporting/fig016.jpg}{Xuất report 2 trên Power BI sang PDF.}
+
+\underline{\textbf{Bước 9}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig017.jpg}{Báo biểu 2 sau khi xuất PDF.}
+
+\subsection{Báo biểu 3}
+\textbf{Tên báo biểu:} Tổng hợp kết quả theo miền và phân khu.
+
+\textbf{Câu hỏi:} Trong hai mùa thường 2021–22 và 2022–23, tổng điểm, số lượt thi đấu và số thắng của mỗi miền, phân khu và đội là bao nhiêu?
+
+\underline{\textbf{Bước 1}}: Chọn Home → Get Data → SQL Server Analysis Services database → Connect.
+
+\reportfigure{reporting/fig018.jpg}{Chọn nguồn SQL Server Analysis Services database.}
+
+\underline{\textbf{Bước 2}}: Nhập Server localhost\textbackslash{}SSAS2022 và Database nba\_datawarehouse\_ssas. Chọn Import → OK.
+
+\reportfigure{reporting/fig019.jpg}{Nhập máy chủ, database và chọn Import.}
+
+\underline{\textbf{Bước 3}}: Trong Navigator, chọn Conference, Division, Team, Season Label, Season Type, Fact Team Game Count, Is Win, Pts và Win Rate từ cube NBA DW. Chọn Transform Data.
+
+\reportfigure{reporting/fig020.jpg}{Chọn trường trong Navigator và mở Transform Data.}
+
+\underline{\textbf{Bước 4}}: Giữ hai mùa 2021--22 và 2022--23, với loại mùa giải là Regular Season. Đổi Fact Team Game Count, Pts và Is Win thành Game Count, Point Count và Win. Đặt cả ba cột là Whole Number rồi chọn Close \& Apply.
+
+\reportfigure{reporting/fig021.jpg}{Lọc mùa, đổi tên và kiểu dữ liệu trong Power Query trước khi Close \& Apply.}
+
+\reportneedspace{125bp}
+\underline{\textbf{Bước 5}}: Chọn New measure và tạo các độ đo tổng sau.
+    
+\begin{lstlisting}[language=DAX]
+Total Games = SUM('NBA DW'[Game Count])
+Total Wins = SUM('NBA DW'[Win])
+Total Points = SUM('NBA DW'[Point Count])
+\end{lstlisting}
+
+\reportfigure{reporting/fig022.jpg}{Công thức ba độ đo Total Games, Total Wins và Total Points.}
+
+\underline{\textbf{Bước 6}}: Tạo Matrix với Conference → Division → Team ở Rows. Đưa Total Games, Total Points, Total Wins và Average of Win Rate vào Values. Bật tổng theo miền, phân khu và tổng toàn giải. Cột Win Rate được nhập từ cube NBA DW (do trong phạm vi hai mùa thường này mỗi đội đều có 164 lượt đội--trận nên trung bình cộng của Win Rate trùng khớp với tỷ lệ tổng hợp $\mathrm{DIVIDE}(\text{Total Wins}, \text{Total Games})$).
+
+\reportfigure{reporting/fig023.jpg}{Cấu hình các cấp dòng và chỉ số của Matrix.}
+
+\underline{\textbf{Bước 7}}: Tạo donut với Division ở Legend và Total Points ở Values. Thêm Total Games và Total Wins vào Tooltips.
+
+\reportfigure{reporting/fig024.jpg}{Cấu hình Division, Total Points và các trường Tooltip của donut trong lúc dựng.}
+
+\dashboardfigure{reporting/fig025.jpg}{Giao diện hoàn chỉnh report 3 trên Power BI.}
+
+\underline{\textbf{Bước 8}}: Chọn File → Export → Export to PDF.
+
+\reportfigure{reporting/fig026.jpg}{Xuất report 3 trên Power BI sang PDF.}
+
+\underline{\textbf{Bước 9}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig027.jpg}{Báo biểu 3 sau khi xuất PDF.}
+
+Đây là báo biểu dạng Grouping and Totals trên Power BI.
+
+\section{Quá trình lập báo biểu bằng công cụ Google Data Studio}
+
+\subsection{Trích xuất dữ liệu từ kho dữ liệu dưới dạng .csv}
+
+\underline{\textbf{Bước 1}}: Thực thi truy vấn trong SQL Server Management Studio trên cơ sở dữ liệu NBA\_DW để lấy dữ liệu theo từng đội trong mỗi trận.
+
+\reportfigure{reporting/fig028.jpg}{Truy vấn và lưới kết quả trên cơ sở dữ liệu NBA\_DW.}
+
+\underline{\textbf{Bước 2}}: Nhấp chuột phải trong lưới kết quả, chọn Save Results As và lưu dữ liệu dưới dạng CSV.
+
+\reportfigure{reporting/fig029.jpg}{Lưu kết quả truy vấn từ SQL Server Management Studio.}
+
+\underline{\textbf{Bước 3}}: Đưa dữ liệu đã xuất vào tab NBA\_Looker\_Fact của bảng tính NBA\_Looker\_Data.
+
+\reportfigure{reporting/fig030.jpg}{Dữ liệu của tab NBA\_Looker\_Fact trong Google Sheets.}
+
+\subsection{Kết nối dữ liệu Google Sheets với Google Data Studio}
+
+\underline{\textbf{Bước 1}}: Mở Google Data Studio và chọn Tạo báo cáo.
+
+\reportfigure{reporting/fig031.jpg}{Giao diện bắt đầu của Google Data Studio.}
+
+\underline{\textbf{Bước 2}}: Trong cửa sổ Thêm dữ liệu vào báo cáo, chọn trình kết nối Google Trang tính.
+
+\reportfigure{reporting/fig032.jpg}{Chọn trình kết nối Google Trang tính.}
+
+\underline{\textbf{Bước 3}}: Chọn bảng tính NBA\_Looker\_Data và tab NBA\_Looker\_Fact. Dùng hàng đầu tiên làm tiêu đề rồi nhấn Thêm.
+
+\reportfigure{reporting/fig033.jpg}{Chọn bảng tính và tab nguồn cho báo cáo.}
+
+\underline{\textbf{Bước 4}}: Kiểm tra danh sách trường trong khung Dữ liệu trước khi tạo biểu đồ và bảng tổng hợp.
+
+\reportfigure{reporting/fig034.jpg}{Giao diện chỉnh sửa sau khi thêm dữ liệu.}
+
+
+\subsection{Báo biểu 1}
+\textbf{Tên báo biểu:} Tổng hợp kết quả theo khu vực và đội bóng.
+
+\textbf{Câu hỏi:} Mỗi khu vực, phân khu và đội bóng có tổng số trận thắng, điểm, kiến tạo và lần bắt bóng bật bảng là bao nhiêu?
+
+\underline{\textbf{Bước 1}}: Tạo bảng tổng hợp với phương diện hàng Conference → Division → TeamName. Cộng các chỉ số IsWin, Points, Assists và Rebounds. Bật mở rộng, thu gọn theo cấp và hiển thị dòng tổng.
+
+\reportfigure{reporting/fig035.jpg}{Thiết lập các cấp hàng của bảng tổng hợp.}
+
+\underline{\textbf{Bước 2}}: Chọn Tệp → Tải xuống dưới dạng → PDF.
+
+\reportfigure{reporting/fig036.jpg}{Chọn xuất Báo biểu 1 sang PDF.}
+
+\underline{\textbf{Bước 3}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig037.jpg}{Báo biểu 1 sau khi xuất PDF, hiển thị tổng theo khu vực và tổng toàn bộ.}
+
+Đây là báo biểu Grouping and Totals của Google Data Studio. Trong chế độ chỉnh sửa, có thể mở từng khu vực xuống phân khu và đội. Bản PDF đang thu gọn ở cấp khu vực. Tổng \code{IsWin = 63.701} khớp đúng 63.701 trận có nhãn thắng--thua hợp lệ trong tổng số 63.703 trận (hai trận giao hữu Pre Season \code{10700072} và \code{10800035} thiếu nhãn kết quả trong nguồn).
+
+\subsection{Báo biểu 2}
+\textbf{Tên báo biểu:} Xu hướng điểm trung bình qua các mùa.
+
+\textbf{Câu hỏi:} Điểm trung bình mỗi trận của các đội thuộc Eastern Conference và Western Conference thay đổi thế nào qua các mùa?
+
+\underline{\textbf{Bước 1}}: Tạo biểu đồ đường với SeasonLabel ở trục X, Conference làm phương diện chi tiết và Points tổng hợp theo Average ở trục Y.
+
+\reportfigure{reporting/fig038.jpg}{Thiết lập biểu đồ điểm trung bình theo mùa và khu vực.}
+
+\underline{\textbf{Bước 2}}: Chọn Tệp → Tải xuống dưới dạng → PDF.
+
+\reportfigure{reporting/fig039.jpg}{Chọn xuất Báo biểu 2 sang PDF.}
+
+\underline{\textbf{Bước 3}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig040.jpg}{Báo biểu 2 sau khi xuất PDF, thể hiện xu hướng điểm trung bình của hai khu vực.}
+
+\subsection{Báo biểu 3}
+\textbf{Tên báo biểu:} Top 10 đội có tổng số trận thắng cao nhất miền Tây.
+
+\textbf{Câu hỏi:} Trong dữ liệu báo cáo, 10 đội thuộc Western Conference có tổng số trận thắng cao nhất là những đội nào?
+
+\underline{\textbf{Bước 1}}: Tạo biểu đồ thanh ngang với TeamName ở trục Y và tổng IsWin ở trục X. Giới hạn Western Conference, sắp xếp số trận thắng giảm dần và hiển thị 10 đội đầu.
+
+\reportfigure{reporting/fig041.jpg}{Thiết lập biểu đồ Top 10 đội miền Tây theo tổng số trận thắng.}
+
+\underline{\textbf{Bước 2}}: Chọn Tệp → Tải xuống dưới dạng → PDF.
+
+\reportfigure{reporting/fig042.jpg}{Chọn xuất Báo biểu 3 sang PDF.}
+
+\underline{\textbf{Bước 3}}: Mở PDF để xem báo biểu đã xuất.
+
+\dashboardfigure{reporting/fig043.jpg}{Báo biểu 3 sau khi xuất PDF, với Los Angeles Lakers đứng đầu ở mức 3.530 trận thắng.}

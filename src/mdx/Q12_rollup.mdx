@@ -1,0 +1,8 @@
+-- Q12 (bước roll-up). Từ năm 2020, xem số trận duy nhất và điểm
+-- trung bình ở cấp năm.
+-- Dùng trước/sau Q12.mdx để quay cấp năm và thu gọn từ cấp quý.
+SELECT
+  {[Measures].[Unique Games], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY Filter([Dim Date].[Year Number].[Year Number].Members,
+    Val([Dim Date].[Year Number].CurrentMember.Name) >= 2020) ON ROWS
+FROM [NBA DW];

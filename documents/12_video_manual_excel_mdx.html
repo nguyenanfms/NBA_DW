@@ -1,0 +1,2116 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kịch bản quay đủ 15 câu: SSAS · Excel · MDX</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;max-width:1120px;margin:36px auto;padding:0 28px;color:#172334;line-height:1.65}h1{font-size:30px}h2{margin-top:48px;border-bottom:2px solid #215d91;padding-bottom:8px}h3{margin-top:32px;color:#164c78}table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px}th,td{border:1px solid #c5d0dc;padding:10px;text-align:left;vertical-align:top}th{background:#e9f1f8}tr:nth-child(even){background:#f7f9fc}pre{background:#edf2f7;padding:16px;overflow:auto;line-height:1.45;font-size:13px}code{font-family:Consolas,monospace;overflow-wrap:anywhere}a{color:#155b9b}blockquote{border-left:4px solid #215d91;margin:16px 0;padding:8px 18px;background:#f1f6fb}nav{background:#edf4fa;padding:18px;border-radius:8px}@media print{body{max-width:none;margin:0;padding:0;font-size:10pt}h2,h3{break-after:avoid}tr{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}a{color:inherit;text-decoration:none}}
+</style></head><body><nav><b>Kịch bản quay đủ 15 câu SSAS + Excel + MDX</b><br>Phân công trong tài liệu: bạn quay toàn bộ MDX và trình bày báo cáo; bạn cùng nhóm quay SSAS/Excel, đối chiếu và dựng video.<br>Dùng mục lục hoặc Ctrl+F với mã Q để tìm nhanh.</nav><div class="toc">
+<ul>
+<li><a href="#kich-ban-quay-video-ssas-browser-excel-pivottable-va-mdx">Kịch bản quay video: SSAS Browser, Excel PivotTable và MDX</a><ul>
+<li><a href="#1-bo-cau-dung-cho-video-va-cach-ban-giao">1. Bộ câu dùng cho video và cách bàn giao</a><ul>
+<li><a href="#phan-cong-nhom-hai-nguoi">Phân công nhóm hai người</a></li>
+</ul>
+</li>
+<li><a href="#2-chuan-bi-mot-lan-truoc-khi-quay">2. Chuẩn bị một lần trước khi quay</a><ul>
+<li><a href="#21-mo-ung-cube-trong-ssas-browser">2.1. Mở đúng cube trong SSAS Browser</a></li>
+<li><a href="#22-tao-workbook-excel-noi-truc-tiep-cube">2.2. Tạo workbook Excel nối trực tiếp cube</a></li>
+<li><a href="#23-mo-mdx">2.3. Mở MDX</a></li>
+<li><a href="#24-phan-biet-cac-block-de-keo-nham">2.4. Phân biệt các “block” dễ kéo nhầm</a></li>
+<li><a href="#25-quy-tac-top-n-cho-q01-q04-q13">2.5. Quy tắc Top N cho Q01, Q04, Q13</a></li>
+</ul>
+</li>
+<li><a href="#3-thao-tac-chi-tiet-tung-cau">3. Thao tác chi tiết từng câu</a><ul>
+<li><a href="#q01-top-5-ty-le-thang-mien-tay-trong-cac-tran-regular-season-thuoc-nam-lich-2022">Q01. Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?</a></li>
+<li><a href="#q02-iem-va-hieu-so-trung-binh-theo-pacific-atlantic-southeast-trong-thang-132023">Q02. Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?</a></li>
+<li><a href="#q03-o-mien-tay-mua-202223-so-luot-oitran-va-ty-le-thang-thay-oi-the-nao-khi-mo-tu-mien-xuong-phan-khu-roi-bangtinh">Q03. Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?</a></li>
+<li><a href="#q04-top-10-oi-co-kien-tao-trung-binh-cao-nhat-trong-playoffs">Q04. Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?</a></li>
+<li><a href="#q05-nem-ba-iem-trung-binh-moi-oi-moi-tran-qua-bon-ky-nguyen">Q05. Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?</a></li>
+<li><a href="#q06-iem-can-ro-cua-nam-oi-trong-nam-lich-2023">Q06. Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?</a></li>
+<li><a href="#q07-top-3-fg-cua-tung-division-trong-regular-season-202223">Q07. Trong Regular Season mùa 2022–23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?</a></li>
+<li><a href="#q08-mat-bong-trung-binh-o-tran-thang-so-voi-tran-thua-nam-lich-20182023">Q08. Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?</a></li>
+<li><a href="#q09-top-10-tran-u-hai-oi-co-tong-iem-cao-nhat-kem-ngay">Q09. Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?</a></li>
+<li><a href="#q10-so-tran-va-so-thang-oi-au-lakersceltics-trong-playoffs">Q10. Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?</a></li>
+<li><a href="#q11-top-5-san-theo-danh-muc-co-iem-chu-nha-trung-binh-cao-nhat-it-nhat-50-tran-nha-trong-nam-lich-20152023">Q11. Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?</a></li>
+<li><a href="#q12-so-tran-va-iem-trung-binh-theo-namquy-tu-2020">Q12. Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?</a></li>
+<li><a href="#q13-top-10-iem-phan-cong-trung-binh-mua-202223-va-ty-le-thang">Q13. Trong mùa 2022–23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội–trận cao nhất?</a></li>
+<li><a href="#q14-top-10-oi-theo-so-cau-thu-quoc-te-khac-nhau-va-ty-le-thang-trong-cac-tran-co-ho-ra-san">Q14. Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?</a></li>
+<li><a href="#q15-oi-au-khac-mien-theo-nam-lich-20182023">Q15. Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo hai hướng Đông–Tây và Tây–Đông khác nhau thế nào?</a></li>
+</ul>
+</li>
+<li><a href="#4-quay-ro-drill-down-tu-nam-xuong-quy-trong-q12">4. Quay rõ drill-down từ năm xuống quý trong Q12</a><ul>
+<li><a href="#41-ssas-browser">4.1. SSAS Browser</a></li>
+<li><a href="#42-excel">4.2. Excel</a></li>
+<li><a href="#43-mdx">4.3. MDX</a></li>
+</ul>
+</li>
+<li><a href="#5-huong-dan-quay-sau-q07-generate-lay-top-3-fg-tung-division">5. Hướng dẫn quay sâu Q07 — GENERATE lấy Top 3 FG% từng Division</a><ul>
+<li><a href="#51-ssas-browser-cap-tong-hop-va-chi-tiet">5.1. SSAS Browser — cấp tổng hợp và chi tiết</a></li>
+<li><a href="#52-excel-sau-pivot-rieng">5.2. Excel — sáu Pivot riêng</a></li>
+<li><a href="#53-mdx">5.3. MDX</a></li>
+</ul>
+</li>
+<li><a href="#6-ghi-ket-qua-oi-chieu-va-nhan-xet-dung-trong-bao-cao">6. Ghi kết quả đối chiếu và nhận xét dùng trong báo cáo</a><ul>
+<li><a href="#61-workbook-ghi-so-thuc-te">6.1. Workbook ghi số thực tế</a></li>
+<li><a href="#62-mau-nhan-xet-e-ien-sau-khi-chay">6.2. Mẫu nhận xét để điền sau khi chạy</a></li>
+<li><a href="#63-neu-so-lieu-khac-nhau">6.3. Nếu số liệu khác nhau</a></li>
+</ul>
+</li>
+<li><a href="#7-phuong-an-quay-chi-keo-tha-neu-browser-khong-co-sorttop-n">7. Phương án quay chỉ kéo thả nếu Browser không có sort/Top N</a></li>
+<li><a href="#8-kich-ban-quay-va-danh-sach-anh-ban-giao">8. Kịch bản quay và danh sách ảnh bàn giao</a><ul>
+<li><a href="#81-thu-tu-quay-e-xuat">8.1. Thứ tự quay đề xuất</a></li>
+<li><a href="#82-anh-toi-thieu-e-ua-vao-bao-cao">8.2. Ảnh tối thiểu để đưa vào báo cáo</a></li>
+<li><a href="#83-chat-luong-canh-quay-e-cat-anh">8.3. Chất lượng cảnh quay để cắt ảnh</a></li>
+<li><a href="#84-goi-ban-giao-cho-nguoi-viet-bao-cao">8.4. Gói bàn giao cho người viết báo cáo</a></li>
+</ul>
+</li>
+<li><a href="#9-tham-chieu-thao-tac">9. Tham chiếu thao tác</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<h1 id="kich-ban-quay-video-ssas-browser-excel-pivottable-va-mdx">Kịch bản quay video: SSAS Browser, Excel PivotTable và MDX</h1>
+<p>Đề tài: NBA DW. Tài liệu này là quy trình quay và đối chiếu bộ 15 câu đang dùng; danh sách chỉ gồm câu hỏi nằm ở <a href="15_cau_hoi_truy_van_mdx.md">15_cau_hoi_truy_van_mdx.md</a>.</p>
+<h2 id="1-bo-cau-dung-cho-video-va-cach-ban-giao">1. Bộ câu dùng cho video và cách bàn giao</h2>
+<p><strong>Quay đủ 15 câu Q01–Q15 ở cả ba công cụ</strong>, giữ cùng câu hỏi, bộ lọc và chỉ tiêu để đối chiếu. Q07 là câu chính, không phải phần tùy chọn. Các file minh chứng chuyển cấp/xoay chiều là phần quay thêm của cùng câu, không tính thành câu nghiệp vụ mới.</p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự quay</th>
+<th>Mã câu</th>
+<th>Nội dung và đặc tính chính</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Q01</td>
+<td>Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?</td>
+</tr>
+<tr>
+<td>02</td>
+<td>Q02</td>
+<td>Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?</td>
+</tr>
+<tr>
+<td>03</td>
+<td>Q03</td>
+<td>Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?</td>
+</tr>
+<tr>
+<td>04</td>
+<td>Q04</td>
+<td>Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?</td>
+</tr>
+<tr>
+<td>05</td>
+<td>Q05</td>
+<td>Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?</td>
+</tr>
+<tr>
+<td>06</td>
+<td>Q06</td>
+<td>Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?</td>
+</tr>
+<tr>
+<td>07</td>
+<td>Q07</td>
+<td>Trong Regular Season mùa 2022–23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?</td>
+</tr>
+<tr>
+<td>08</td>
+<td>Q08</td>
+<td>Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?</td>
+</tr>
+<tr>
+<td>09</td>
+<td>Q09</td>
+<td>Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Q10</td>
+<td>Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Q11</td>
+<td>Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Q12</td>
+<td>Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Q13</td>
+<td>Trong mùa 2022–23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội–trận cao nhất?</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Q14</td>
+<td>Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Q15</td>
+<td>Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo hai hướng Đông–Tây và Tây–Đông khác nhau thế nào?</td>
+</tr>
+</tbody>
+</table>
+<h3 id="phan-cong-nhom-hai-nguoi">Phân công nhóm hai người</h3>
+<table>
+<thead>
+<tr>
+<th>Người phụ trách</th>
+<th>Công việc</th>
+<th>Sản phẩm bàn giao</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bạn</strong></td>
+<td>Chạy và quay đủ 15 câu MDX; giải thích các thao tác OLAP/hàm hỗ trợ; tổng hợp đối chiếu; viết báo cáo, slide và thuyết trình toàn bộ</td>
+<td>Video MDX Q01–Q15 và các cảnh chuyển cấp; mã đã chạy; nhận xét từ kết quả thật; báo cáo và slide</td>
+</tr>
+<tr>
+<td><strong>Bạn cùng nhóm</strong></td>
+<td>Thực hiện và quay đủ 15 câu SSAS manual + 15 câu Excel tương ứng; ghi kết quả; dựng video và cắt ảnh của cả ba phần</td>
+<td>Video SSAS/Excel; workbook Q01–Q15 + DOI_CHIEU; ảnh có tên theo mã Q; video dựng và bảng mốc thời gian</td>
+</tr>
+<tr>
+<td><strong>Cả hai</strong></td>
+<td>Chốt câu hỏi/phiên bản truy vấn, cùng server/database/cube và thời điểm dữ liệu; kiểm tra chênh lệch trước khi hoàn thiện</td>
+<td>Bảng đối chiếu có xác nhận và các ghi chú dữ liệu thiếu/đồng hạng</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thứ tự bàn giao:</strong> bạn cùng nhóm gửi kết quả SSAS/Excel và ghi rõ filters; bạn chạy/quay MDX trên cùng phạm vi, cùng nhau đối chiếu. Bạn gửi video MDX cho bạn cùng nhóm dựng và cắt ảnh. Bạn nhận ảnh để viết báo cáo, làm slide và thuyết trình. Phần ghi hình không phân công lại cho bạn; bạn chỉ quay phần MDX.</p>
+<p><strong>Không sửa kho hoặc SSIS trong lúc quay.</strong> Dùng cube NBA DW và các calculated measures đã có trong project. Tài liệu này bắt đầu từ cube đã deploy/process; người quay không làm lại phần dựng kho.</p>
+<p><strong>Trạng thái kiểm chứng:</strong> tên đối tượng và mã MDX được đối chiếu với file project. Chưa chạy xác nhận toàn bộ trên server. Cần mở thử cube và chạy trước khi quay; không ghi “kết quả khớp” nếu chưa đo thật. Nếu server thiếu field hoặc measure, báo lại người phụ trách SSAS; không tự đổi sang measure khác để quay cho xong.</p>
+<h2 id="2-chuan-bi-mot-lan-truoc-khi-quay">2. Chuẩn bị một lần trước khi quay</h2>
+<h3 id="21-mo-ung-cube-trong-ssas-browser">2.1. Mở đúng cube trong SSAS Browser</h3>
+<ol>
+<li>Mở Visual Studio → mở <code>nba_datawarehouse_ssas/nba_datawarehouse_ssas.dwproj</code> (hoặc solution đang dùng).</li>
+<li>Solution Explorer → Cubes → mở <code>NBA DW.cube</code> → tab <strong>Browser</strong> → <strong>Reconnect</strong>.</li>
+<li>Xác nhận đang xem cube <strong>NBA DW</strong>. Cube phải được Process thành công trước đó. Người quay chỉ reconnect vào bản đã chuẩn bị.</li>
+<li>Nhìn ba vùng: <strong>Metadata</strong> bên trái; <strong>Filter</strong> ở trên bên phải; <strong>Data</strong> ở dưới bên phải. Trong các bảng bên dưới, “Data” luôn là vùng này, không phải Filter.</li>
+<li>Mở Metadata → <strong>Measures</strong> để tìm chỉ số; mở tên dimension để tìm trường phân nhóm hoặc bộ lọc. Một số giao diện đặt calculated measures trong thư mục khác dưới Measures; tìm đúng caption ghi trong tài liệu.</li>
+<li>Mỗi câu: xóa các field trong Data và các dòng Filter của câu trước; kéo theo bảng hướng dẫn; chọn giá trị; bấm <strong>Execute Query</strong> nếu chưa tự chạy.</li>
+</ol>
+<p><strong>Browser không phải Excel:</strong> nếu Browser chỉ có Filter và Data dạng bảng phẳng, không tìm vùng Rows/Columns/Values. Kéo cả dimension phân nhóm và measure vào Data. Ma trận hàng/cột thực hiện trong Excel hoặc MDX. Nếu phiên bản Browser có dấu + trên hierarchy thì mở/thu trực tiếp; nếu không, dùng cách thêm/bớt cấp được ghi ở Q12.</p>
+<h3 id="22-tao-workbook-excel-noi-truc-tiep-cube">2.2. Tạo workbook Excel nối trực tiếp cube</h3>
+<ol>
+<li>Từ Browser chọn <strong>Analyze in Excel</strong> nếu có. Hoặc Excel → Data → Get Data/From Other Sources → <strong>From Analysis Services</strong>.</li>
+<li>Nhập SSAS server mà nhóm đang dùng. Cấu hình dự án từng dùng <code>localhost\SSAS2022</code>; chỉ dùng khi Excel chạy trên cùng máy và instance này tồn tại. Không nhập địa chỉ SQL Database Engine thay cho SSAS.</li>
+<li>Chọn database <code>nba_datawarehouse_ssas</code> → cube <code>NBA DW</code> → <strong>PivotTable Report</strong> → New Worksheet.</li>
+<li>Bật <strong>PivotTable Fields</strong> nếu chưa thấy: chọn Pivot → PivotTable Analyze → Field List. Có bốn vùng <strong>Filters, Columns, Rows, Values</strong>.</li>
+<li>Tạo đủ 15 sheet Q01–Q15; thêm sheet DOI_CHIEU. Q07 có thể thêm sáu sheet con theo Division; Q15 có thể đặt hai Pivot trên cùng sheet. Copy Pivot có kết nối rồi xóa fields để bắt đầu câu mới.</li>
+<li>Trên mỗi sheet, chừa các dòng đầu ghi câu hỏi và bộ lọc. Không chỉ để giá trị mặc định “Multiple Items”: ghi danh sách đã chọn ngay trên bảng và quay mở dropdown chứng minh.</li>
+<li>Tỷ lệ: chọn ô measure → Value Field Settings → Number Format → Percentage, 2 chữ số. Trung bình: Number, 2 chữ số; số trận: số nguyên. Không dùng Show Values As để thay Win Rate.</li>
+<li>Dùng measures <code>Avg ...</code> từ cube. Excel nối OLAP không cho tự đổi measure SUM thành AVG như Pivot từ bảng thường.</li>
+</ol>
+<h3 id="23-mo-mdx">2.3. Mở MDX</h3>
+<ol>
+<li>SSMS → Connect → <strong>Analysis Services</strong> → cùng SSAS server với Excel/Browser.</li>
+<li>Chọn database <code>nba_datawarehouse_ssas</code> → New Query → <strong>MDX</strong>.</li>
+<li>File → Open → File → chọn file trong <code>src/mdx/</code>; chạy <strong>một câu mỗi lần</strong> bằng Execute/F5.</li>
+<li>Giữ cả câu lệnh và kết quả trong cảnh quay. File phụ cho Q08 dùng để quay chuyển bố cục; Q12 dùng câu chính để quay chuyển cấp, không cộng thành câu nghiệp vụ mới để đủ số lượng.</li>
+</ol>
+<h3 id="24-phan-biet-cac-block-de-keo-nham">2.4. Phân biệt các “block” dễ kéo nhầm</h3>
+<table>
+<thead>
+<tr>
+<th>Mục đích</th>
+<th>Field đúng</th>
+<th>Cách dùng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tính số lượt đội–trận</td>
+<td>Measures → Fact Team Game Count</td>
+<td>Data của Browser / Values của Excel</td>
+</tr>
+<tr>
+<td>Đếm trận không lặp toàn giải</td>
+<td>Measures → Unique Games</td>
+<td>Data / Values; không lấy Fact Team Game Count làm số trận toàn giải</td>
+</tr>
+<tr>
+<td>Tính số thắng</td>
+<td>Measures → Is Win</td>
+<td>Data / Values</td>
+</tr>
+<tr>
+<td>Chia thắng/thua thành nhóm</td>
+<td>Fact Team Game → Is Win</td>
+<td>Data / Rows hoặc Columns; 0 = thua, 1 = thắng</td>
+</tr>
+<tr>
+<td>Chia nhà/khách thành nhóm</td>
+<td>Fact Team Game → Is Home</td>
+<td>Data / Rows hoặc Columns; 0 = khách, 1 = nhà</td>
+</tr>
+<tr>
+<td>Mùa 2022–23</td>
+<td>Dim Season → Season Label</td>
+<td>Filter / Filters; không dùng Season Display đang lưu mã mùa</td>
+</tr>
+<tr>
+<td>Năm lịch 2023</td>
+<td>Dim Date → Year Number</td>
+<td>Filter / Filters; khác với mùa 2022–23</td>
+</tr>
+<tr>
+<td>Đội đang xét</td>
+<td>Dim Team → Full Name</td>
+<td>Data / Rows</td>
+</tr>
+<tr>
+<td>Đội đối thủ</td>
+<td>Opponent → Full Name</td>
+<td>Data / Rows; là vai trò khác của cùng dimension đội</td>
+</tr>
+</tbody>
+</table>
+<h3 id="25-quy-tac-top-n-cho-q01-q04-q13">2.5. Quy tắc Top N cho Q01, Q04, Q13</h3>
+<p>Các câu này vẫn phải lấy Top N bằng thao tác manual trước khi đối chiếu MDX.</p>
+<ul>
+<li><strong>SSAS Browser:</strong> hiển thị đủ bảng đội và measure xếp hạng trước. Nếu phiên bản có sort theo measure, sort giảm dần. Nếu không có, đọc và ghi lại giá trị của toàn bộ tập đội (tối đa 30), rồi xác định N đội lớn nhất bằng tay. Không chạy MDX để lấy sẵn danh sách trong phần “manual”. Quay bảng ứng viên và bảng ghi tay; sau đó thêm Filter <code>Dim Team → Full Name</code> và chọn đúng N đội vừa xác định để Browser chỉ còn kết quả cuối. Không mô tả bước chọn tay là chức năng Top N tự động của Browser.</li>
+<li><strong>Excel:</strong> dropdown Full Name → Value Filters → Top 10… → chọn <strong>Top</strong>, nhập N, chọn <strong>Items</strong>, By đúng measure xếp hạng. Đặt bộ lọc nghiệp vụ trước khi làm Top N. Sau đó chọn ô measure → Sort → Largest to Smallest.</li>
+<li><strong>MDX:</strong> chạy file Q tương ứng dùng TOPCOUNT. So giá trị chưa làm tròn nếu hai đội gần nhau. Nếu có đồng hạng ở ngưỡng, ghi rõ các đội đồng hạng và đối chiếu giá trị của từng đội; Excel Value Filters có thể hiện hơn N đội, còn TOPCOUNT lấy tối đa N đội. Giữ bảng ứng viên để giải thích khác biệt về tập đội ở ngưỡng.</li>
+<li>Nếu cần làm video hoàn toàn bằng kéo thả và không chọn Top N bằng tay, dùng bộ biến thể “toàn bộ đội” ở mục 7 cho cả ba công cụ. Không trộn câu Top N trong MDX với câu toàn bộ đội trong phần manual.</li>
+</ul>
+<h2 id="3-thao-tac-chi-tiet-tung-cau">3. Thao tác chi tiết từng câu</h2>
+<h3 id="q01-top-5-ty-le-thang-mien-tay-trong-cac-tran-regular-season-thuoc-nam-lich-2022">Q01. Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Is Win</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Win Rate</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Team → Conference</code></td>
+<td>Western Conference</td>
+</tr>
+<tr>
+<td><code>Dim Season → Season Type</code></td>
+<td>Regular Season</td>
+</tr>
+<tr>
+<td><code>Dim Date → Year Number</code></td>
+<td>2022</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Full Name</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Fact Team Game Count; Is Win; Win Rate</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Áp dụng quy tắc Top N mục 2.5 với N = 5, measure Win Rate. Trước bước chọn Top 5, phải giữ đúng ba bộ lọc. Đây là năm lịch, có thể gồm các trận thuộc hai mùa thi đấu; không gọi kết quả này là bảng hạt giống của riêng mùa 2022–23.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q01.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Fact Team Game Count]),
+    5, [Measures].[Win Rate]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Team].[Conference].&amp;[Western Conference],
+       [Dim Season].[Season Type].&amp;[Regular Season],
+       [Dim Date].[Year Number].&amp;[2022]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>So từng tên đội, số lượt đội–trận, số thắng và Win Rate. Ở mỗi đội, số lượt đội–trận chính là số trận đội đó chơi. Kiểm tra Win Rate = Is Win / Fact Team Game Count.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Ba công cụ cần trả cùng tỷ lệ thắng cho cùng đội và cùng bộ lọc. Nếu khác danh sách ở ngưỡng Top 5, kiểm tra đồng hạng trước khi kết luận sai.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q01_SSAS</code> phải thấy Data và bộ lọc; <code>Q01_EXCEL</code> phải thấy Pivot và Field List; <code>Q01_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q01, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q02-iem-va-hieu-so-trung-binh-theo-pacific-atlantic-southeast-trong-thang-132023">Q02. Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Division</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Dim Date → Month Number</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Avg Points</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Avg Plus Minus</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Team → Division</code></td>
+<td>Pacific; Atlantic; Southeast</td>
+</tr>
+<tr>
+<td><code>Dim Date → Year Number</code></td>
+<td>2023</td>
+</tr>
+<tr>
+<td><code>Dim Date → Month Number</code></td>
+<td>Tháng 1, 2, 3 thuộc năm 2023</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Division</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Dim Date → Month Number</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Avg Points; Avg Plus Minus</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Trong Browser, Month Number có thể hiển thị tên tháng do NameColumn; chọn đúng member thuộc năm 2023. Trong Excel đặt Year Number ở Filters; chỉ chọn ba Division ở Rows và ba tháng ở Columns. Không thêm Season Type. MDX dùng khóa tháng ghép &amp;[2023]&amp;[1], &amp;[2023]&amp;[2], &amp;[2023]&amp;[3].</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q02.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Avg Points], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Team].[Division].&amp;[Pacific], [Dim Team].[Division].&amp;[Atlantic],
+     [Dim Team].[Division].&amp;[Southeast]},
+    {[Dim Date].[Month Number].&amp;[2023]&amp;[1],
+     [Dim Date].[Month Number].&amp;[2023]&amp;[2],
+     [Dim Date].[Month Number].&amp;[2023]&amp;[3]}
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&amp;[2023]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>Tối đa chín tổ hợp phân khu–tháng có dữ liệu. So đúng cặp Division–Month, không so theo vị trí dòng. Grand Total của trung bình phải tính lại từ dữ liệu gốc.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Browser/MDX có thể hiện chín dòng, Excel hiện ma trận ba phân khu × ba tháng; bố cục khác nhưng giá trị cùng tổ hợp phải khớp.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q02_SSAS</code> phải thấy Data và bộ lọc; <code>Q02_EXCEL</code> phải thấy Pivot và Field List; <code>Q02_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q02, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q03-o-mien-tay-mua-202223-so-luot-oitran-va-ty-le-thang-thay-oi-the-nao-khi-mo-tu-mien-xuong-phan-khu-roi-bangtinh">Q03. Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Conference</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Win Rate</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filter:</strong> <code>Dim Team → Conference</code> = <code>Western Conference</code>; <code>Dim Season → Season Label</code> = <code>2022-23</code>; Season Type để All. Execute và quay bảng ở cấp Conference. Sau đó kéo <code>Dim Team → Division</code> vào Data ngay dưới Conference, Execute và quay cấp phân khu. Cuối cùng kéo <code>Dim Team → State</code> dưới Division, Execute và quay cấp bang/tỉnh. Nếu Browser có dấu <code>+</code>, mở tuần tự Conference → Division → State.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Conference</code>, rồi <code>Dim Team → Division</code>, rồi <code>Dim Team → State</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Để trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Fact Team Game Count; Win Rate</code></td>
+</tr>
+<tr>
+<td>Filters</td>
+<td><code>Dim Season → Season Label</code>: 2022-23; chọn Western Conference ở dropdown Rows</td>
+</tr>
+</tbody>
+</table>
+<p>Chọn Western Conference trong dropdown Rows nếu Conference đã nằm ở Rows; không kéo lại cùng field vào Filters. Thu gọn về Conference để quay cấp miền; mở xuống Division, rồi mở tiếp State. Giữ Season Type ở All. Chụp đủ ba mức với cùng hai measures.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q03.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">WITH
+SET [Conferences] AS
+  {[Dim Team].[Team Geography].[Conference].&amp;[Western Conference]}
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY DrilldownLevel(DrilldownLevel([Conferences])) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&amp;[2022-23]);
+</code></pre>
+<p>Hai lần <code>DrilldownLevel</code> lần lượt mở Conference xuống Division rồi xuống State trong <code>Team Geography</code>.</p>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>So cùng Western Conference, các Division và State trực thuộc giữa Browser, Excel và MDX. Tỷ lệ thắng ở cấp cha được tính từ tổng trận thắng/tổng lượt đội–trận, không lấy trung bình tỷ lệ của các cấp con. State theo danh mục đội hiện có trong cube, không khẳng định là địa điểm lịch sử của từng trận.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> lưu <code>Q03_SSAS_CONFERENCE</code>, <code>Q03_SSAS_DIVISION</code>, <code>Q03_SSAS_STATE</code>, <code>Q03_EXCEL_CONFERENCE</code>, <code>Q03_EXCEL_DIVISION</code>, <code>Q03_EXCEL_STATE</code> và <code>Q03_MDX</code>. Giữ cảnh kết quả đủ đọc nhãn và số.</p>
+<h3 id="q04-top-10-oi-co-kien-tao-trung-binh-cao-nhat-trong-playoffs">Q04. Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Avg Assists</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Win Rate</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Season → Season Type</code></td>
+<td>Playoffs</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Full Name</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Fact Team Game Count; Avg Assists; Win Rate</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Không lọc năm hoặc Season Label: câu này xét toàn bộ Playoffs trong dữ liệu. Áp dụng mục 2.5 với N = 10, measure Avg Assists. Đội có AST thiếu cần kiểm tra dữ liệu rỗng; không đổi rỗng thành 0.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q04.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Assists], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Assists]),
+    10, [Measures].[Avg Assists]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&amp;[Playoffs]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>So đội, số trận Playoffs, AST trung bình và tỷ lệ thắng. Avg Assists dùng Ast Valid Count làm mẫu số; không tự lấy Ast chia số trận khi AST có NULL.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Top 10 phải xếp theo Avg Assists, không theo tổng Ast. Chỉ nhận xét mối liên hệ quan sát được với tỷ lệ thắng, không khẳng định kiến tạo gây ra chiến thắng.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q04_SSAS</code> phải thấy Data và bộ lọc; <code>Q04_EXCEL</code> phải thấy Pivot và Field List; <code>Q04_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q04, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q05-nem-ba-iem-trung-binh-moi-oi-moi-tran-qua-bon-ky-nguyen">Q05. Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Season → Era Label</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Unique Games</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Fg3m Valid Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Measures → Avg 3PM</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Season → Era Label</code></td>
+<td>Early Pioneer Era; Jordan Era; Pace Space Era; 3-Point Revolution Era</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Season → Era Label</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Unique Games; Fact Team Game Count; Fg3m Valid Count; Avg 3PM</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Không lọc năm hoặc Season Type. Excel giữ bốn nhãn tại dropdown Rows; không kéo Era Label sang Filters nếu đang dùng ở Rows. Sort Avg 3PM giảm dần. Avg 3PM có đơn vị mỗi đội mỗi trận; Unique Games là số trận không trùng. Fg3m Valid Count cho biết số lượt đội-trận có dữ liệu ném ba điểm thành công.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q05.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Unique Games], [Measures].[Fact Team Game Count],
+   [Measures].[Fg3m Valid Count],
+   [Measures].[Avg 3PM]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Season].[Era Label].&amp;[Early Pioneer Era],
+     [Dim Season].[Era Label].&amp;[Jordan Era],
+     [Dim Season].[Era Label].&amp;[Pace Space Era],
+     [Dim Season].[Era Label].&amp;[3-Point Revolution Era]},
+    [Measures].[Avg 3PM], BDESC
+  ) ON ROWS
+FROM [NBA DW];
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>So bốn nhãn và bốn chỉ tiêu. <code>Avg 3PM</code> là tổng số quả ném ba điểm thành công chia cho <code>Fg3m Valid Count</code>. So <code>Fg3m Valid Count</code> với <code>Fact Team Game Count</code> để thấy độ phủ dữ liệu ở mỗi kỷ nguyên trước khi nhận xét xu hướng.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Ba công cụ cần khớp số trận, số lượt đội-trận, số lượt có dữ liệu hợp lệ và trung bình 3PM. Không dùng <code>3P Accuracy</code> của cube để nhận xét kỷ nguyên Early Pioneer vì mẫu <code>fg3m</code> và <code>fg3a</code> không đồng nhất.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q05_SSAS</code> phải thấy Data và bộ lọc; <code>Q05_EXCEL</code> phải thấy Pivot và Field List; <code>Q05_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q05, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q06-iem-can-ro-cua-nam-oi-trong-nam-lich-2023">Q06. Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Avg Paint Points</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Avg Points</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Team → Full Name</code></td>
+<td>Los Angeles Lakers; Golden State Warriors; Boston Celtics; Miami Heat; Denver Nuggets</td>
+</tr>
+<tr>
+<td><code>Dim Date → Year Number</code></td>
+<td>2023</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Full Name</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Fact Team Game Count; Avg Paint Points; Avg Points</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Excel đặt Year Number ở Filters và chọn năm đội ngay dropdown Full Name ở Rows. Sort Avg Paint Points giảm dần. Không thêm Regular Season vì câu gốc không giới hạn loại mùa. Để chẩn đoán ô rỗng, có thể tạm kéo Paint Valid Count rồi bỏ trước cảnh kết quả chuẩn.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q06.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Paint Points], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY Order(
+    {[Dim Team].[Full Name].&amp;[Los Angeles Lakers],
+     [Dim Team].[Full Name].&amp;[Golden State Warriors],
+     [Dim Team].[Full Name].&amp;[Boston Celtics],
+     [Dim Team].[Full Name].&amp;[Miami Heat],
+     [Dim Team].[Full Name].&amp;[Denver Nuggets]},
+    [Measures].[Avg Paint Points], BDESC
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Date].[Year Number].&amp;[2023]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>Tối đa năm đội. So số trận, điểm cận rổ trung bình, tổng điểm trung bình. Avg Paint Points chỉ dùng các dòng có thống kê hợp lệ.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Ô trống của điểm cận rổ không tự động có nghĩa đội ghi 0 điểm cận rổ. Nhận xét đội cao/thấp nhất dựa trên kết quả đã chạy.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q06_SSAS</code> phải thấy Data và bộ lọc; <code>Q06_EXCEL</code> phải thấy Pivot và Field List; <code>Q06_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q06, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q07-top-3-fg-cua-tung-division-trong-regular-season-202223">Q07. Trong Regular Season mùa 2022–23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?</h3>
+<p><strong>A. SSAS Browser</strong></p>
+<table>
+<thead>
+<tr>
+<th>Block trong Metadata</th>
+<th>Vùng thả</th>
+<th>Vai trò</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim Team → Division</td>
+<td>Data</td>
+<td>Nhãn phân khu</td>
+</tr>
+<tr>
+<td>Dim Team → Full Name</td>
+<td>Data, sau Division</td>
+<td>Đội trong phân khu</td>
+</tr>
+<tr>
+<td>Measures → FG Accuracy</td>
+<td>Data</td>
+<td>Chỉ tiêu xếp hạng</td>
+</tr>
+<tr>
+<td>Measures → Is Win</td>
+<td>Data</td>
+<td>Số trận thắng</td>
+</tr>
+<tr>
+<td>Dim Season → Season Label</td>
+<td>Filter = 2022-23</td>
+<td>Mùa thi đấu</td>
+</tr>
+<tr>
+<td>Dim Season → Season Type</td>
+<td>Filter = Regular Season</td>
+<td>Loại mùa</td>
+</tr>
+</tbody>
+</table>
+<p>Hiển thị đủ đội trong từng Division trước. Xác định ba đội FG Accuracy cao nhất bằng tay, rồi lọc Division và Full Name để trình bày lần lượt sáu bảng cuối. Không lấy Top 3 toàn giải. Quay thêm bảng cấp Division trước khi thêm Full Name để có cảnh drill-down. Chi tiết từng thao tác ở mục 5.</p>
+<p><strong>B. Excel PivotTable</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block/giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Dim Team → Full Name</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>FG Accuracy; Is Win</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Dim Team → Division: chọn một phân khu; Dim Season → Season Label: 2022-23; Dim Season → Season Type: Regular Season</td>
+</tr>
+</tbody>
+</table>
+<p>Dropdown Full Name → Value Filters → Top 10… → Top / 3 / Items / By FG Accuracy. Sort giảm dần. Copy Pivot cho đủ Atlantic, Central, Southeast, Northwest, Pacific, Southwest. Đặt sáu bảng trên Q07 hoặc sáu sheet phụ. Không áp dụng Top 3 toàn bộ Rows có Division rồi mặc định rằng đó là Top 3 từng nhóm.</p>
+<p><strong>C. MDX — bạn quay <code>src/mdx/Q07.mdx</code></strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY Generate(
+    [Dim Team].[Division].[Division].Members,
+    CrossJoin(
+      {[Dim Team].[Division].CurrentMember},
+      TopCount(
+        NonEmpty(
+          Exists([Dim Team].[Full Name].[Full Name].Members,
+                 {[Dim Team].[Division].CurrentMember}),
+          [Measures].[FG Accuracy]
+        ),
+        3, [Measures].[FG Accuracy]
+      )
+    )
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&amp;[2022-23],
+       [Dim Season].[Season Type].&amp;[Regular Season]);
+</code></pre>
+<p>Quay thêm <code>Q07_division.mdx</code> → <code>Q07_drilldown.mdx</code> để minh chứng chuyển cấp. GENERATE duyệt Division, EXISTS chọn đội đúng phân khu, TOPCOUNT lấy tối đa ba đội theo FG Accuracy. Khi đồng hạng ở ngưỡng, không khẳng định giữ hết đồng hạng.</p>
+<p><strong>D. Đối chiếu:</strong> từng Division–Team và hai chỉ tiêu phải khớp giữa manual, Excel và MDX. Ghi chú nếu tập đội khác do đồng hạng; không so FG% Division với FG% một đội.</p>
+<p><strong>E. Cảnh bàn giao:</strong> Q07_SSAS_DIVISION, Q07_SSAS_TEAMS, sáu bảng Top 3; Q07_EXCEL đủ sáu Pivot; Q07_MDX và Q07_GENERATE. Giữ rõ hai bộ lọc mùa.</p>
+<h3 id="q08-mat-bong-trung-binh-o-tran-thang-so-voi-tran-thua-nam-lich-20182023">Q08. Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Season → Season Label</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Fact Team Game → Is Win</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Avg Turnovers</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Date → Year Number</code></td>
+<td>2018; 2019; 2020; 2021; 2022; 2023</td>
+</tr>
+<tr>
+<td><code>Fact Team Game → Is Win</code></td>
+<td>0; 1</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Season → Season Label</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Fact Team Game → Is Win</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Avg Turnovers</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Browser hiển thị bảng phẳng Season Label–Is Win. Excel: trước tiên đặt Season Label rồi Is Win ở Rows, Columns trống; quay cảnh A. Sau đó kéo chính block Is Win từ Rows sang Columns; quay cảnh B. Year Number vẫn ở Filters, chọn sáu năm. Không thay measure hoặc bộ lọc giữa hai cảnh. Ngoài Pivot có thể ghi chênh lệch = TOV thua − TOV thắng, chỉ tính khi cả hai ô có số.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q08.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">WITH
+MEMBER [Measures].[TOV In Wins] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&amp;[1]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV In Losses] AS
+  ([Measures].[Avg Turnovers], [Fact Team Game].[Is Win].&amp;[0]), FORMAT_STRING = '0.00'
+MEMBER [Measures].[TOV Difference] AS
+  IIF(IsEmpty([Measures].[TOV In Wins]) OR IsEmpty([Measures].[TOV In Losses]),
+      NULL, [Measures].[TOV In Losses] - [Measures].[TOV In Wins]), FORMAT_STRING = '0.00'
+SELECT
+  {[Measures].[TOV In Wins], [Measures].[TOV In Losses], [Measures].[TOV Difference]} ON COLUMNS,
+  NON EMPTY Order([Dim Season].[Season Label].[Season Label].Members,
+                 [Dim Season].[Season Label].CurrentMember.Name, BDESC) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&amp;[2018]:[Dim Date].[Year Number].&amp;[2023]} ON COLUMNS
+  FROM [NBA DW]
+);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>Chạy Q08_pivot_rows.mdx rồi Q08_pivot_columns.mdx để đối chiếu từng ô trước/sau xoay; chạy thêm Q08.mdx để có cột TOV Difference. Season 2017–18 có thể xuất hiện với phần trận từ 01/01/2018; đây không phải bộ lọc mùa trọn vẹn.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Pivot đổi cách đặt trường, không đổi giá trị của cùng mùa và trạng thái thắng/thua. Chênh lệch MDX phải bằng TOV thua trừ TOV thắng từ bảng manual.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q08_SSAS</code> phải thấy Data và bộ lọc; <code>Q08_EXCEL</code> phải thấy Pivot và Field List; <code>Q08_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q08, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q09-top-10-tran-u-hai-oi-co-tong-iem-cao-nhat-kem-ngay">Q09. Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?</h3>
+<p><strong>A. SSAS Browser — bảng ứng viên</strong></p>
+<table>
+<thead>
+<tr>
+<th>Block trong Metadata</th>
+<th>Vùng thả</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fact Team Game → Game Id</td>
+<td>Data</td>
+<td>Một dòng cho một trận</td>
+</tr>
+<tr>
+<td>Measures → Pts</td>
+<td>Data</td>
+<td>Tổng điểm hai đội ở cấp Game Id</td>
+</tr>
+<tr>
+<td>Measures → Fact Team Game Count</td>
+<td>Data</td>
+<td>Phải bằng 2</td>
+</tr>
+<tr>
+<td>Measures → Is Home</td>
+<td>Data</td>
+<td>Tổng cờ sân nhà phải bằng 1</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filter ban đầu: không có</strong>, toàn bộ dữ liệu. Lưu ý Is Home ở đây là <strong>measure dưới Measures</strong>, không phải attribute dùng để lọc.</p>
+<ol>
+<li>Lấy bảng điểm ở cấp Game Id. Nếu Browser có sort theo số, sort Pts giảm dần; nếu không có, việc chọn Top 10 phải dựa trên rà soát đầy đủ bảng ứng viên bằng tay. Không lấy mười dòng đầu mặc định hoặc dùng kết quả MDX làm đầu vào phần manual.</li>
+<li>Xét ứng viên theo tổng Pts giảm dần. Giữ trận có Fact Team Game Count = 2 và Is Home = 1. Không lọc attribute Is Home = 1, vì sẽ bỏ dòng đội khách và làm tổng điểm sai.</li>
+<li>Với từng ứng viên, Filter <code>Fact Team Game → Game Id</code> = mã trận đang kiểm tra. Tạm thêm <code>Dim Team → Team Id</code> vào Data: phải có hai đội khác nhau, mỗi đội một dòng Fact. Sau đó bỏ Team Id, thêm <code>Dim Date → Full Date</code>: phải chỉ có một ngày. Ghi lại các kiểm tra này cho các ứng viên.</li>
+<li>Nếu ứng viên không hợp lệ, bỏ và xét trận tiếp theo; tiếp tục đến khi đủ 10 trận hợp lệ. Chỉ kiểm tra mười ứng viên đầu rồi dừng có thể thiếu kết quả.</li>
+<li>Chọn 10 Game Id hợp lệ bằng member picker, bỏ các field kiểm tra chia nhỏ trận; Data cuối = Game Id, Full Date, Pts, Fact Team Game Count. Quay kết quả cuối. Không thêm Arena.</li>
+</ol>
+<p><strong>B. Excel PivotTable</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block/giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Fact Team Game → Game Id</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Pts; Fact Team Game Count; measure Is Home để kiểm tra</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Không có, ngoài Game Id khi kiểm tra từng ứng viên</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Sort Pts giảm dần. Chưa dùng Top 10 khi chưa xét hợp lệ. Kiểm tra đủ hai đội, một ngày và một đội nhà như Browser bằng Pivot phụ lọc từng Game Id, Rows = Team Id hoặc Full Date, Values = Fact Team Game Count.</li>
+<li>Giữ danh sách Game Id hợp lệ. Nếu dữ liệu toàn kho đã có biên bản kiểm tra đủ các điều kiện thì có thể dùng biên bản đó; nếu chưa có, không giả định mọi trận đều hợp lệ. Truy vấn số đếm = 2 riêng lẻ chưa đủ chứng minh hai đội khác nhau và cùng ngày.</li>
+<li>Áp dụng Top 10 by Pts trên <strong>tập hợp lệ</strong>, hoặc chọn tay đúng 10 trận hợp lệ cao nhất đã kiểm tra. Gỡ measure Is Home khỏi bảng cuối để khớp MDX.</li>
+<li>Thêm Full Date dưới Game Id ở Rows → Design → Report Layout → Show in Tabular Form. Không thêm Team Id vào bảng cuối vì sẽ tách tổng điểm hai đội. Các kiểm tra vẫn giữ ở sheet phụ Q09_CHECK.</li>
+</ol>
+<p><strong>C. MDX — bạn quay <code>src/mdx/Q09.mdx</code></strong></p>
+<pre><code class="language-mdx">WITH
+SET [Valid Games] AS
+  Filter(
+    NonEmpty([Fact Team Game].[Game Id].[Game Id].Members, [Measures].[Fact Team Game Count]),
+    [Measures].[Fact Team Game Count] = 2
+    AND [Measures].[Is Home] = 1
+    AND Count(NonEmpty([Dim Team].[Team Id].[Team Id].Members,
+                       [Measures].[Fact Team Game Count])) = 2
+    AND Count(NonEmpty([Dim Date].[Full Date].[Full Date].Members,
+                       [Measures].[Fact Team Game Count])) = 1
+  )
+SET [Top Games] AS TopCount([Valid Games], 10, [Measures].[Pts])
+SELECT
+  {[Measures].[Pts]} ON COLUMNS,
+  NON EMPTY CrossJoin([Top Games], [Dim Date].[Full Date].[Full Date].Members) ON ROWS
+FROM [NBA DW];
+</code></pre>
+<p>Giải thích: FILTER kiểm tra hợp lệ ở cấp trận trước; TOPCOUNT xếp hạng tổng Pts; CROSSJOIN bổ sung ngày sau khi chọn tập trận. Trong Results của SSMS, hai cột ngoài cùng bên trái (tiêu đề trống) lần lượt là Game Id và Full Date trên trục ROWS. Quay rõ mã và kết quả.</p>
+<p><strong>D. Đối chiếu:</strong> so cùng Game Id, Full Date và tổng Pts. Điều kiện số dòng Fact = 2 vẫn nằm trong FILTER, không cần hiển thị thành cột kết quả MDX. Tổng Pts là tổng hai đội, không phải điểm của đội chủ nhà. Nếu hòa điểm tại vị trí thứ 10, ghi chú TOPCOUNT có thể chọn tập khác ở ngưỡng. Không sửa kho để bổ sung sân lịch sử.</p>
+<p><strong>E. Cảnh bàn giao:</strong> Q09_SSAS_CANDIDATES, Q09_CHECK cho ứng viên, Q09_SSAS cuối; Q09_EXCEL và Q09_CHECK; Q09_MDX. Q09 có nhiều Game Id nên cần chạy thử và chuẩn bị bảng ứng viên đầy đủ trước khi quay. Nếu Browser không hỗ trợ sort, ghi rõ cách rà soát manual và thời gian chuẩn bị; không mô tả đây là tác vụ kéo thả Top N tự động.</p>
+<h3 id="q10-so-tran-va-so-thang-oi-au-lakersceltics-trong-playoffs">Q10. Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Opponent → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Fact Team Game Count</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Is Win</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Measures → Losses</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Team → Abbreviation</code></td>
+<td>LAL</td>
+</tr>
+<tr>
+<td><code>Opponent → Abbreviation</code></td>
+<td>BOS</td>
+</tr>
+<tr>
+<td><code>Dim Season → Season Type</code></td>
+<td>Playoffs</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Full Name; tiếp theo Opponent → Full Name</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Fact Team Game Count; Is Win; Losses</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Excel đặt đủ ba fields bộ lọc vào Filters. Đội chủ thể là Lakers; đối thủ là Celtics. Không lọc Is Home, không chọn LAL và BOS cùng trên Dim Team. Nếu field list hiển thị caption khác, nhận diện đúng dimension có tên Opponent.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q10.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Losses]} ON COLUMNS,
+  NON EMPTY {([Dim Team].[Full Name].&amp;[Los Angeles Lakers],
+              [Opponent].[Full Name].&amp;[Boston Celtics])} ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Type].&amp;[Playoffs]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>Thường có một cặp đội có dữ liệu. Is Win là số trận Lakers thắng, Losses là số trận Celtics thắng; tổng hai số bằng Fact Team Game Count. Không chia số trận cho 2 vì đã cố định một phía.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Role-playing dimension cho phép lọc đội và đối thủ độc lập. Cùng bộ lọc Playoffs, ba công cụ cần khớp cả số trận và số thắng mỗi bên.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q10_SSAS</code> phải thấy Data và bộ lọc; <code>Q10_EXCEL</code> phải thấy Pivot và Field List; <code>Q10_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q10, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q11-top-5-san-theo-danh-muc-co-iem-chu-nha-trung-binh-cao-nhat-it-nhat-50-tran-nha-trong-nam-lich-20152023">Q11. Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?</h3>
+<p><strong>A. SSAS Browser</strong></p>
+<table>
+<thead>
+<tr>
+<th>Block trong Metadata</th>
+<th>Vùng thả</th>
+<th>Giá trị/mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim Arena → Arena Name</td>
+<td>Data</td>
+<td>Nhãn sân theo danh mục hiện có</td>
+</tr>
+<tr>
+<td>Measures → Fact Team Game Count</td>
+<td>Data</td>
+<td>Số trận nhà trong phạm vi lọc</td>
+</tr>
+<tr>
+<td>Measures → Avg Points</td>
+<td>Data</td>
+<td>Điểm chủ nhà trung bình</td>
+</tr>
+<tr>
+<td>Fact Team Game → Is Home</td>
+<td>Filter</td>
+<td>1, chọn attribute trong dimension</td>
+</tr>
+<tr>
+<td>Dim Date → Year Number</td>
+<td>Filter</td>
+<td>2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Execute bảng tất cả sân với đúng bộ lọc. Ghi lại các sân có Fact Team Game Count &gt;=50.</li>
+<li>Chỉ trong tập đó, xếp Avg Points giảm dần bằng sort nếu có, hoặc đọc bảng để chọn tay. Giữ năm sân cao nhất.</li>
+<li>Thêm Filter <code>Dim Arena → Arena Name</code>, chọn đúng năm sân đã xác định. Quay kết quả và bảng ứng viên đủ điều kiện. Không lấy Top 5 trước rồi bỏ sân dưới 50 trận.</li>
+<li>Sân được hiểu theo danh mục hiện có của kho, không khẳng định đó là địa điểm lịch sử chính xác của từng trận.</li>
+</ol>
+<p><strong>B. Excel PivotTable</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block/giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Dim Arena → Arena Name</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Fact Team Game Count; Avg Points</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Fact Team Game → Is Home = 1; Dim Date → Year Number = chín năm 2015–2023</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Dropdown Arena Name → Value Filters → Greater Than Or Equal To → Fact Team Game Count → 50.</li>
+<li>Ghi danh sách sân đủ điều kiện. Xóa value filter tạm rồi chọn lại đúng danh sách đó bằng checkbox Arena Name để giữ tập ứng viên.</li>
+<li>Nếu cần, PivotTable Options → Totals &amp; Filters → Allow multiple filters per field để giữ lựa chọn member cùng value filter.</li>
+<li>Dropdown Arena Name → Value Filters → Top 10… → Top / 5 / Items / By Avg Points. Sort giảm dần; kiểm tra cả năm sân vẫn &gt;=50 trận. Nếu phiên bản không giữ được hai loại filter, chọn tay năm sân từ bảng ứng viên đủ điều kiện và quay bảng kiểm tra thay vì để filter này ghi đè filter kia.</li>
+</ol>
+<p><strong>C. MDX — bạn quay <code>src/mdx/Q11.mdx</code></strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY TopCount(
+    Filter([Dim Arena].[Arena Name].[Arena Name].Members,
+           [Measures].[Fact Team Game Count] &gt;= 50),
+    5, [Measures].[Avg Points]
+  ) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&amp;[2015]:[Dim Date].[Year Number].&amp;[2023]} ON COLUMNS
+  FROM [NBA DW]
+)
+WHERE ([Fact Team Game].[Is Home].&amp;[1]);
+</code></pre>
+<p><strong>D. Đối chiếu:</strong> cùng Arena Name, số trận nhà, Avg Points. Nhấn mạnh <code>FILTER &gt;=50</code> nằm bên trong TOPCOUNT. Không thêm City vào bảng đối chiếu chính vì MDX hiện nhóm theo Arena Name; có thể ghi mô tả thành phố riêng nếu cần.</p>
+<p><strong>E. Cảnh bàn giao:</strong> Q11_SSAS_ELIGIBLE, Q11_SSAS; Q11_EXCEL_ELIGIBLE, Q11_EXCEL; Q11_MDX. Cần thấy rõ Is Home = 1 và đủ chín năm được chọn.</p>
+<h3 id="q12-so-tran-va-iem-trung-binh-theo-namquy-tu-2020">Q12. Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Date → Year Number</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Dim Date → Quarter Number</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Unique Games</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Avg Points</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Date → Year Number</code></td>
+<td>Tất cả các năm có dữ liệu từ 2020 trở đi</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Date → Year Number; tiếp theo Dim Date → Quarter Number</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Unique Games; Avg Points</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Excel đặt Year Number trước Quarter Number ở Rows. Chọn các năm &gt;=2020 ngay dropdown Year Number ở Rows, không kéo thêm cùng field vào Filters. Quay cấp năm rồi mở xuống cấp quý. Chi tiết cách quay Browser/MDX ở mục 4.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q12.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">WITH
+SET [Years From 2020] AS
+  Filter([Dim Date].[Calendar Hierarchy].[Year Number].Members,
+         Val([Dim Date].[Calendar Hierarchy].CurrentMember.Name) &gt;= 2020)
+SELECT
+  {[Measures].[Unique Games], [Measures].[Avg Points]} ON COLUMNS,
+  NON EMPTY DrilldownLevel([Years From 2020]) ON ROWS
+FROM [NBA DW];
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>Unique Games là số trận thực. Avg Points là điểm mỗi đội mỗi trận. Cấp năm phải tính lại Avg Points từ các dòng Fact, không lấy trung bình không trọng số các quý.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Drill-down tăng mức chi tiết từ năm xuống quý. Số trận và điểm trung bình cần khớp giữa manual, Excel và MDX ở cùng mức.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q12_SSAS</code> phải thấy Data và bộ lọc; <code>Q12_EXCEL</code> phải thấy Pivot và Field List; <code>Q12_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q12, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q13-top-10-iem-phan-cong-trung-binh-mua-202223-va-ty-le-thang">Q13. Trong mùa 2022–23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội–trận cao nhất?</h3>
+<p><strong>A. SSAS Browser — kéo đúng các block sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Thứ tự</th>
+<th>Block trong Metadata</th>
+<th>Thả vào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Dim Team → Full Name</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Measures → Avg Fast Break Points</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Measures → Avg Points</code></td>
+<td>Data</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Measures → Win Rate</code></td>
+<td>Data</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Đặt Filter trong Browser:</strong> kéo hierarchy/attribute vào Filter rồi chọn Operator = Equal (hoặc In nếu phiên bản hỗ trợ nhiều giá trị); Filter Expression dùng member picker. Với nhiều giá trị, bật chọn nhiều hoặc tick các members trong cùng một dòng; không tạo các điều kiện AND loại trừ nhau trên cùng field.</p>
+<table>
+<thead>
+<tr>
+<th>Dimension → trường</th>
+<th>Giá trị phải chọn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dim Season → Season Label</code></td>
+<td>2022-23</td>
+</tr>
+</tbody>
+</table>
+<p>Sau khi chọn xong, Execute Query; kiểm tra Data có đúng các cột.</p>
+<p><strong>B. Excel PivotTable — đặt vùng như sau</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block cần kéo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td><code>Dim Team → Full Name</code></td>
+</tr>
+<tr>
+<td>Columns</td>
+<td><code>Để trống</code></td>
+</tr>
+<tr>
+<td>Values</td>
+<td><code>Avg Fast Break Points; Avg Points; Win Rate</code></td>
+</tr>
+<tr>
+<td>Filters / chọn member</td>
+<td>Theo bảng lọc phía trên; trường đã nằm ở Rows/Columns thì chọn tại dropdown của trường đó</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Thao tác tiếp và điều kiện cần giữ:</strong> Season Type giữ All, không tự thêm Regular Season. Áp dụng mục 2.5 với N = 10, measure Avg Fast Break Points. Nếu nhiều ô trống, tạm thêm Fast Break Valid Count để kiểm tra độ phủ rồi bỏ khỏi kết quả chuẩn.</p>
+<p><strong>C. MDX — mở <code>src/mdx/Q13.mdx</code> và chạy riêng câu dưới đây</strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Avg Fast Break Points], [Measures].[Avg Points], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Avg Fast Break Points]),
+    10, [Measures].[Avg Fast Break Points]
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&amp;[2022-23]);
+</code></pre>
+<p><strong>D. Đối chiếu và nhận xét</strong></p>
+<p>So đúng đội và cả ba chỉ tiêu; điểm phản công dùng mẫu số hợp lệ. Win Rate vẫn tính từ tổng thắng/tổng lượt đội trong mùa được lọc.</p>
+<p>Nhận xét chỉ dùng sau khi kiểm chứng: Xếp hạng theo Avg Fast Break Points, không phải Avg Points. Không diễn giải ô rỗng thành 0 hoặc suy ra quan hệ nhân quả từ bảng xếp hạng.</p>
+<p><strong>E. Cảnh quay/ảnh báo cáo:</strong> <code>Q13_SSAS</code> phải thấy Data và bộ lọc; <code>Q13_EXCEL</code> phải thấy Pivot và Field List; <code>Q13_MDX</code> phải thấy mã và kết quả. Giữ mỗi cảnh cuối đứng yên 5–8 giây, đủ đọc nhãn và số. Với Q13, quay thêm thay đổi bố cục/chuyển cấp nếu có hướng dẫn phía trên.</p>
+<h3 id="q14-top-10-oi-theo-so-cau-thu-quoc-te-khac-nhau-va-ty-le-thang-trong-cac-tran-co-ho-ra-san">Q14. Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?</h3>
+<p><strong>A. SSAS Browser</strong></p>
+<table>
+<thead>
+<tr>
+<th>Block trong Metadata</th>
+<th>Vùng thả</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim Team → Full Name</td>
+<td>Data</td>
+<td>Đội bóng</td>
+</tr>
+<tr>
+<td>Measures → Player Count</td>
+<td>Data</td>
+<td>Cầu thủ quốc tế khác nhau</td>
+</tr>
+<tr>
+<td>Measures → Fact Team Game Count</td>
+<td>Data</td>
+<td>Lượt đội–trận có ít nhất một người trong tập quốc gia được chọn</td>
+</tr>
+<tr>
+<td>Measures → Is Win</td>
+<td>Data</td>
+<td>Số thắng trong tập lượt đội–trận đó</td>
+</tr>
+<tr>
+<td>Measures → Win Rate</td>
+<td>Data</td>
+<td>Tỷ lệ thắng không nhân theo số cầu thủ</td>
+</tr>
+<tr>
+<td>Dim Player → Country</td>
+<td>Filter</td>
+<td>Chọn các quốc gia hợp lệ khác USA; bỏ giá trị trống, Unknown/UNKNOWN</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Mở member picker Country, chọn nhiều giá trị; bỏ USA, giá trị trống và Unknown. Quay danh sách đã chọn. Không chỉ chọn một quốc gia bất kỳ rồi gọi đó là toàn bộ quốc tế.</li>
+<li>Không lọc Date, Season hoặc Is Win. Cube hiện có giới hạn liên kết thời gian của Player Count; câu này chủ động xét toàn bộ dữ liệu, không yêu cầu sửa cấu hình.</li>
+<li>Execute, lấy bảng ứng viên; xác định Top 10 theo <strong>Player Count</strong>, áp dụng cách chọn tay như mục 2.5. Thêm Filter Full Name chọn mười đội để quay kết quả cuối.</li>
+<li>Cube cần có quan hệ cầu nối qua Fact Id đã lưu trong project. Lọc thử Country và kiểm tra measures Fact phản ánh đúng tập có cầu thủ tham gia; nếu field lọc không tác động đúng thì báo người phụ trách SSAS, không sửa SSIS hoặc dùng số đếm cầu thủ thay số trận.</li>
+</ol>
+<p><strong>B. Excel PivotTable</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block/giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Dim Team → Full Name</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Player Count; Fact Team Game Count; Is Win; Win Rate</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Dim Player → Country: cùng tập quốc gia hợp lệ khác USA như Browser</td>
+</tr>
+</tbody>
+</table>
+<p>Dropdown Country → Select Multiple Items → chọn đúng tập đã dùng ở Browser. Dropdown Full Name → Value Filters → Top 10… → Top / 10 / Items / By Player Count; sort giảm dần. Không kéo Country vào Rows rồi cộng các quốc gia để tính số trận, vì một trận có thể có nhiều quốc tịch. Không dùng Player Game Count thay Player Count.</p>
+<p><strong>C. MDX — bạn quay <code>src/mdx/Q14.mdx</code></strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Player Count], [Measures].[Fact Team Game Count],
+   [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY TopCount(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Player Count]),
+    10, [Measures].[Player Count]
+  ) ON ROWS
+FROM (
+  SELECT Filter(
+    [Dim Player].[Country].[Country].Members,
+    Trim([Dim Player].[Country].CurrentMember.Name) &lt;&gt; ''
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) &lt;&gt; 'USA'
+    AND UCase(Trim([Dim Player].[Country].CurrentMember.Name)) &lt;&gt; 'UNKNOWN'
+  ) ON COLUMNS
+  FROM [NBA DW]
+);
+</code></pre>
+<p><strong>D. Đối chiếu:</strong> so đội, Player Count, số lượt đội–trận, số thắng và Win Rate. Player Count là cầu thủ khác nhau, không phải số lượt ra sân. Win Rate = Is Win / Fact Team Game Count trên các lượt đội–trận không nhân bản. Không cộng Player Count của các đội để suy ra cầu thủ toàn giải vì cầu thủ có thể chuyển đội. Không lọc riêng trận thắng, nếu không tỷ lệ sẽ luôn 100%.</p>
+<p><strong>E. Cảnh bàn giao:</strong> Q14_COUNTRY_SELECTION, Q14_SSAS_CANDIDATES, Q14_SSAS; Q14_EXCEL; Q14_MDX. Khi quay phải hiện bộ lọc quốc gia và tên cả bốn measures.</p>
+<h3 id="q15-oi-au-khac-mien-theo-nam-lich-20182023">Q15. Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo hai hướng Đông–Tây và Tây–Đông khác nhau thế nào?</h3>
+<p><strong>A. SSAS Browser — thực hiện hai lượt, không chọn cả hai miền cùng lúc ở hai filters</strong></p>
+<table>
+<thead>
+<tr>
+<th>Block trong Metadata</th>
+<th>Vùng thả</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim Date → Year Number</td>
+<td>Data</td>
+<td>Năm lịch</td>
+</tr>
+<tr>
+<td>Measures → Fact Team Game Count</td>
+<td>Data</td>
+<td>Số trận của phía đội đang xét</td>
+</tr>
+<tr>
+<td>Measures → Is Win</td>
+<td>Data</td>
+<td>Số trận thắng</td>
+</tr>
+<tr>
+<td>Measures → Win Rate</td>
+<td>Data</td>
+<td>Tỷ lệ thắng</td>
+</tr>
+<tr>
+<td>Measures → Avg Plus Minus</td>
+<td>Data</td>
+<td>Hiệu số trung bình</td>
+</tr>
+<tr>
+<td>Dim Date → Year Number</td>
+<td>Filter</td>
+<td>2018, 2019, 2020, 2021, 2022, 2023</td>
+</tr>
+<tr>
+<td>Dim Team → Conference</td>
+<td>Filter</td>
+<td>Lượt A: Eastern Conference; lượt B: Western Conference</td>
+</tr>
+<tr>
+<td>Opponent → Conference</td>
+<td>Filter</td>
+<td>Lượt A: Western Conference; lượt B: Eastern Conference</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Lượt A: Team = Eastern, Opponent = Western; Execute. Quay Q15_SSAS_EAST, ghi rõ Đông đối đầu Tây.</li>
+<li>Chỉ đổi hai bộ lọc miền: Team = Western, Opponent = Eastern; giữ năm và measures. Execute; quay Q15_SSAS_WEST.</li>
+<li>Nếu muốn hiện nhãn miền ngay trong Data, thêm Team Conference và Opponent Conference; các bộ lọc vẫn giữ mỗi lượt một hướng.</li>
+<li>Chọn cả Eastern lẫn Western trong cả hai filters sẽ giữ cả đối đầu cùng miền, không đúng câu hỏi.</li>
+</ol>
+<p><strong>B. Excel PivotTable — hai bảng cạnh nhau trên Q15</strong></p>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block/giá trị</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Dim Date → Year Number, chọn sáu năm 2018–2023 ngay dropdown</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>Fact Team Game Count; Is Win; Win Rate; Avg Plus Minus</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Dim Team → Conference; Opponent → Conference</td>
+</tr>
+</tbody>
+</table>
+<p>Pivot A: Team Eastern / Opponent Western. Copy thành Pivot B: Team Western / Opponent Eastern. Đặt tiêu đề rõ phía trên mỗi bảng. Không cộng số trận của hai bảng thành số trận duy nhất toàn giải.</p>
+<p><strong>C. MDX — bạn quay <code>src/mdx/Q15.mdx</code></strong></p>
+<pre><code class="language-mdx">SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win],
+   [Measures].[Win Rate], [Measures].[Avg Plus Minus]} ON COLUMNS,
+  NON EMPTY CrossJoin(
+    {[Dim Date].[Year Number].&amp;[2018]:[Dim Date].[Year Number].&amp;[2023]},
+    {([Dim Team].[Conference].&amp;[Eastern Conference],
+      [Opponent].[Conference].&amp;[Western Conference]),
+     ([Dim Team].[Conference].&amp;[Western Conference],
+      [Opponent].[Conference].&amp;[Eastern Conference])}
+  ) ON ROWS
+FROM [NBA DW];
+</code></pre>
+<p><strong>D. Đối chiếu:</strong> theo từng năm và từng hướng, so đủ bốn measures với bảng manual/Excel tương ứng. Nếu dữ liệu đủ hai phía: số trận A = B; thắng A + thắng B = số trận A; Win Rate A + B = 100%; Avg Plus Minus A và B đối dấu. MDX có thể hiện cả hai hướng trong một bảng tối đa 12 dòng, còn manual/Excel dùng hai bảng sáu dòng.</p>
+<p><strong>E. Cảnh bàn giao:</strong> Q15_SSAS_EAST, Q15_SSAS_WEST; Q15_EXCEL thấy cả hai Pivot và bộ lọc; Q15_MDX. Chỉ diễn giải phân loại miền theo danh mục hiện có của kho.</p>
+<h2 id="4-quay-ro-drill-down-tu-nam-xuong-quy-trong-q12">4. Quay rõ drill-down từ năm xuống quý trong Q12</h2>
+<h3 id="41-ssas-browser">4.1. SSAS Browser</h3>
+<p>Cách dùng được cả khi Browser trả bảng phẳng:</p>
+<ol>
+<li>Reset câu cũ. Data chỉ gồm <code>Dim Date → Year Number</code>, <code>Measures → Unique Games</code>, <code>Measures → Avg Points</code>.</li>
+<li>Filter Year Number: chọn tất cả năm &gt;=2020 đang có dữ liệu. Execute. Quay cảnh <strong>Q12_SSAS_YEAR</strong>: mỗi năm một dòng.</li>
+<li>Giữ nguyên bộ lọc và measures; kéo thêm <code>Dim Date → Quarter Number</code> vào Data ngay sau Year Number. Execute. Quay <strong>Q12_SSAS_QUARTER</strong>: đã tăng chi tiết từ năm xuống quý. Đây là drill-down bằng bổ sung cấp phân tích; không mô tả là đã bấm dấu + nếu phiên bản không hỗ trợ.</li>
+<li>Nếu Browser hỗ trợ hierarchy có dấu +: có thể dùng <code>Dim Date → Calendar Hierarchy</code> trong Data và mở Year → Quarter. Quay rõ nhãn cấp và dấu +. Không đặt hierarchy này cùng các attributes năm/quý vào bảng khiến cấp bị lặp. Giới hạn tới Quarter, không mở Month/Date khi đang minh họa câu 12.</li>
+</ol>
+<h3 id="42-excel">4.2. Excel</h3>
+<ol>
+<li>Data layout theo bảng Q12: Rows = Year Number rồi Quarter Number; Columns để trống; Values = Unique Games, Avg Points.</li>
+<li>Chuột phải nhãn năm → Expand/Collapse → <strong>Collapse Entire Field</strong> để chỉ còn năm; quay <strong>Q12_EXCEL_YEAR</strong>.</li>
+<li>Chuột phải nhãn năm → Expand/Collapse → <strong>Expand Entire Field</strong> để thấy các quý; quay <strong>Q12_EXCEL_QUARTER</strong>.</li>
+<li>Nếu dấu +/− đang tắt, bật PivotTable Analyze → +/− Buttons. Nếu giao diện không cho expand/collapse các attribute riêng, thêm Quarter Number vào Rows sau Year Number.</li>
+<li>Tại mỗi mức, đối chiếu cùng năm và cùng quý nếu có với Browser. Không đối chiếu Grand Total của cả năm với một quý.</li>
+</ol>
+<h3 id="43-mdx">4.3. MDX</h3>
+<ol>
+<li>Chạy <code>Q12.mdx</code>: <code>DrilldownLevel</code> hiển thị dòng năm cùng các quý con trên Calendar Hierarchy.</li>
+<li>Quay rõ dòng năm rồi các quý ngay bên dưới; dòng năm là tổng cấp cha, không cộng thêm vào các quý khi kiểm tra tổng.</li>
+</ol>
+<h2 id="5-huong-dan-quay-sau-q07-generate-lay-top-3-fg-tung-division">5. Hướng dẫn quay sâu Q07 — GENERATE lấy Top 3 FG% từng Division</h2>
+<p>Q07 thuộc bộ 15 câu bắt buộc quay. Mục này mô tả chi tiết các cảnh minh chứng cho Q07, không phải câu nghiệp vụ thứ 16.</p>
+<h3 id="51-ssas-browser-cap-tong-hop-va-chi-tiet">5.1. SSAS Browser — cấp tổng hợp và chi tiết</h3>
+<table>
+<thead>
+<tr>
+<th>Block kéo</th>
+<th>Vùng thả</th>
+<th>Mục đích</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dim Team → Division</td>
+<td>Data</td>
+<td>Phân nhóm theo phân khu</td>
+</tr>
+<tr>
+<td>Measures → FG Accuracy</td>
+<td>Data</td>
+<td>Tỷ lệ tổng FGM/tổng FGA</td>
+</tr>
+<tr>
+<td>Measures → Is Win</td>
+<td>Data</td>
+<td>Tổng số thắng</td>
+</tr>
+<tr>
+<td>Dim Season → Season Label</td>
+<td>Filter: 2022-23</td>
+<td>Mùa thi đấu</td>
+</tr>
+<tr>
+<td>Dim Season → Season Type</td>
+<td>Filter: Regular Season</td>
+<td>Mùa chính thức</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Execute và quay <strong>Q07_SSAS_DIVISION</strong> với sáu Division.</li>
+<li>Giữ nguyên filter và measures. Thêm <code>Dim Team → Full Name</code> vào Data sau Division; Execute. Quay <strong>Q07_SSAS_TEAMS</strong>: thấy đội bên trong từng phân khu. Đây là minh chứng drill-down trước khi chọn Top 3.</li>
+<li>Với mỗi Division, đọc FG Accuracy đầy đủ của các đội, xác định ba đội cao nhất bằng tay. Ghi lại bảng Division, Team, FG Accuracy, Is Win.</li>
+<li>Để quay kết quả cuối trong Browser: Filter Division = một phân khu; Filter Full Name = ba đội đã chọn trong phân khu ấy; giữ hai bộ lọc mùa. Quay một bảng cho mỗi Division: Atlantic, Central, Southeast, Northwest, Pacific, Southwest. Không chọn một Top 3 toàn giải rồi gọi là Top 3 từng Division.</li>
+<li>Nếu không có dữ liệu đồng hạng tại ngưỡng, các bảng cuối phải có cùng đội với MDX. Nếu đồng hạng, ghi lại giá trị và nguyên nhân chọn đội khác.</li>
+</ol>
+<h3 id="52-excel-sau-pivot-rieng">5.2. Excel — sáu Pivot riêng</h3>
+<table>
+<thead>
+<tr>
+<th>Vùng</th>
+<th>Block</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td>Dim Team → Full Name</td>
+</tr>
+<tr>
+<td>Columns</td>
+<td>Để trống</td>
+</tr>
+<tr>
+<td>Values</td>
+<td>FG Accuracy; Is Win</td>
+</tr>
+<tr>
+<td>Filters</td>
+<td>Dim Team → Division; Dim Season → Season Label; Dim Season → Season Type</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Filters: Division = Atlantic; Season Label = 2022-23; Season Type = Regular Season.</li>
+<li>Dropdown Full Name → Value Filters → Top 10… → <strong>Top / 3 / Items / By FG Accuracy</strong>. Sort FG Accuracy giảm dần.</li>
+<li>Copy Pivot sang năm vị trí/sheet khác; đổi Division lần lượt Central, Southeast, Northwest, Pacific, Southwest.</li>
+<li>Quay đủ sáu bảng cuối, giữ rõ Division trong Filters. Nếu Excel giữ thêm đội đồng hạng, đối chiếu với TOPCOUNT và chọn tối đa ba đội phù hợp với quy tắc đã ghi; không diễn giải thành truy vấn giữ hết đồng hạng.</li>
+<li>Muốn có ảnh drill-down: tạo Pivot phụ Rows = Division rồi Full Name, Values = FG Accuracy, Is Win; bỏ Top N; quay thu gọn rồi mở rộng. Pivot phụ không dùng để thay sáu bảng Top 3.</li>
+</ol>
+<h3 id="53-mdx">5.3. MDX</h3>
+<ul>
+<li><code>Q07_division.mdx</code>: FG% và số thắng ở cấp Division.</li>
+<li><code>Q07_drilldown.mdx</code>: dùng DESCENDANTS để xem đến Team Id. Hierarchy hiện có là Conference → Division → State → Team Id, nên bản này đi qua State để tới Team; không giả định Team là cấp con ngay dưới Division.</li>
+<li><code>Q07.mdx</code>: GENERATE duyệt từng Division, EXISTS lấy các đội thuộc Division hiện tại, TOPCOUNT chọn ba đội cao nhất. CROSSJOIN giữ nhãn Division cạnh tên đội.</li>
+</ul>
+<pre><code class="language-mdx">-- Q07; cube NBA DW; run in SSMS Analysis Services / New Query / MDX.
+SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY Generate(
+    [Dim Team].[Division].[Division].Members,
+    CrossJoin(
+      {[Dim Team].[Division].CurrentMember},
+      TopCount(
+        NonEmpty(
+          Exists([Dim Team].[Full Name].[Full Name].Members,
+                 {[Dim Team].[Division].CurrentMember}),
+          [Measures].[FG Accuracy]
+        ),
+        3, [Measures].[FG Accuracy]
+      )
+    )
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&amp;[2022-23],
+       [Dim Season].[Season Type].&amp;[Regular Season]);
+
+</code></pre>
+<p><strong>Đối chiếu:</strong> từng cặp Division–Team phải khớp FG Accuracy và Is Win giữa bảng manual, sáu Pivot và MDX. Nếu mỗi Division có đủ đội hợp lệ và không có vấn đề lọc, bản TOPCOUNT có tối đa 18 dòng. Không so FG% của Division với FG% một đội hoặc lấy trung bình FG% các đội để thay FG% Division.</p>
+<h2 id="6-ghi-ket-qua-oi-chieu-va-nhan-xet-dung-trong-bao-cao">6. Ghi kết quả đối chiếu và nhận xét dùng trong báo cáo</h2>
+<h3 id="61-workbook-ghi-so-thuc-te">6.1. Workbook ghi số thực tế</h3>
+<p>Tạo thêm sheet <strong>DOI_CHIEU</strong>. Với mỗi câu, chép ít nhất ba ô đại diện (hoặc toàn bộ ô nếu bảng nhỏ). Chọn cả đầu/cuối bảng, nhiều nhóm, nhiều measures. Đây là kiểm tra mẫu nếu chưa đối chiếu toàn bảng; ghi rõ phạm vi đó.</p>
+<table>
+<thead>
+<tr>
+<th>Cột</th>
+<th>Nội dung điền</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Query</td>
+<td>Q01, Q02, … theo danh sách quay</td>
+</tr>
+<tr>
+<td>Khóa so sánh</td>
+<td>Đội; Division–tháng; miền–nhà/khách; mùa–thắng/thua; năm–quý–loại ngày</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>Tên chỉ tiêu đúng trong cube</td>
+</tr>
+<tr>
+<td>SSAS</td>
+<td>Giá trị thật từ Browser</td>
+</tr>
+<tr>
+<td>Excel</td>
+<td>Giá trị thật từ Pivot</td>
+</tr>
+<tr>
+<td>MDX</td>
+<td>Giá trị thật từ SSMS</td>
+</tr>
+<tr>
+<td>Excel − SSAS</td>
+<td>Chênh lệch giá trị số gốc</td>
+</tr>
+<tr>
+<td>MDX − SSAS</td>
+<td>Chênh lệch giá trị số gốc</td>
+</tr>
+<tr>
+<td>Kết luận</td>
+<td>Khớp / khác / chưa kiểm tra, kèm nguyên nhân</td>
+</tr>
+</tbody>
+</table>
+<p>Tỷ lệ phải cùng thang đo: 0.65 và 65% là một giá trị; 65 và 0.65 không cùng thang đo. Số đếm phải bằng tuyệt đối. Các phép tính số thực có thể có sai khác rất nhỏ; nếu dùng ngưỡng thì công bố ngưỡng, ví dụ 1e-8 trên giá trị gốc. Không kết luận khớp toàn bộ chỉ vì hai ô cùng hiện 2 chữ số thập phân. Giá trị rỗng cần đối chiếu là rỗng, không tự đổi thành 0 trong bảng kiểm tra.</p>
+<h3 id="62-mau-nhan-xet-e-ien-sau-khi-chay">6.2. Mẫu nhận xét để điền sau khi chạy</h3>
+<blockquote>
+<p>Câu [Qxx] được thực hiện trên cùng cube [tên cube], với bộ lọc [ghi rõ giá trị]. Nhóm đối chiếu [số ô/nhóm đã kiểm tra] theo khóa [ghi khóa] và các chỉ tiêu [tên measures]. Kết quả [khớp/khác]; chênh lệch lớn nhất là [giá trị, cùng thang đo]. SSAS hiển thị [bảng phẳng/cấp phân tích], Excel hiển thị [bố cục Pivot], MDX dùng [hàm chính]. Kết quả nghiệp vụ quan sát được là [nhận xét từ số thật]. [Nếu có khác biệt, ghi nguyên nhân đã xác minh].</p>
+</blockquote>
+<p>Đây là mẫu điền, không phải kết luận có sẵn. Với cùng cube, việc ba công cụ khớp chứng minh chúng dùng thống nhất ngữ cảnh lọc và measure; chưa chứng minh nguồn dữ liệu hoặc ETL hoàn toàn đúng. Không viết sẵn tên đội cao nhất hay chiều tăng/giảm trước khi chạy.</p>
+<p><strong>Quy tắc đối chiếu đầu ra:</strong> Sau khi process cube, Refresh PivotTable và dùng cùng cube cho cả ba công cụ. Với mỗi câu, giữ cùng bộ lọc, cùng tập phần tử và cùng measure; so theo khóa phân nhóm thay vì vị trí dòng, vì Browser là bảng phẳng còn Excel/MDX có thể là ma trận. So số nguyên đúng tuyệt đối và so tỷ lệ/trung bình theo giá trị chưa làm tròn trước khi trình bày 2 chữ số. Q03 so riêng Conference, Division và State; Q12 so riêng năm và từng quý; Q08 so từng cặp mùa–thắng/thua; Q15 so từng cặp năm–hướng đối đầu. Q09 chỉ so các Game Id vượt đủ điều kiện hợp lệ; Q07 chọn Top 3 trong từng Division, không lấy Top 3 toàn giải.</p>
+<h3 id="63-neu-so-lieu-khac-nhau">6.3. Nếu số liệu khác nhau</h3>
+<table>
+<thead>
+<tr>
+<th>Dấu hiệu</th>
+<th>Kiểm tra và xử lý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cùng đội nhưng khác Win Rate</td>
+<td>Cùng mùa/năm lịch? Season Type All hay Regular Season? Có filter còn sót từ câu trước?</td>
+</tr>
+<tr>
+<td>Số trận toàn giải gấp đôi</td>
+<td>So nhầm Fact Team Game Count với Unique Games</td>
+</tr>
+<tr>
+<td>Trung bình khác ở Grand Total</td>
+<td>Có đang lấy trung bình các trung bình hoặc trung bình các tỷ lệ không? Dùng calculated measure của cube</td>
+</tr>
+<tr>
+<td>Q02 tháng giống nhau nhưng số khác</td>
+<td>Kiểm tra khóa tháng có cùng năm 2023 và Year Number filter</td>
+</tr>
+<tr>
+<td>Q08 thiếu mùa hoặc nhiều mùa hơn</td>
+<td>Năm lịch 2018–2023 có thể cắt qua nhiều mùa; không lọc Season Label thay cho năm</td>
+</tr>
+<tr>
+<td>Q03/Q13 khác bản MDX</td>
+<td>Kiểm tra có tự thêm Regular Season trong Excel/Browser trong khi MDX giữ All</td>
+</tr>
+<tr>
+<td>Q10 số trận không hợp lý</td>
+<td>Đã lọc LAL trên Dim Team và BOS trên Opponent, không lọc thêm Is Home?</td>
+</tr>
+<tr>
+<td>Top N khác tên đội ở ngưỡng</td>
+<td>Kiểm tra đồng hạng, số chưa làm tròn và đúng measure xếp hạng; ghi rõ khác tập do tie</td>
+</tr>
+<tr>
+<td>Avg ... không xuất hiện</td>
+<td>Đang nối sai database/cube hoặc server chưa có cấu hình đã chuẩn bị; báo người phụ trách SSAS</td>
+</tr>
+<tr>
+<td>Excel không đổi theo filter</td>
+<td>Refresh, kiểm tra kết nối đúng cube, kiểm tra field đặt ở đúng dimension</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-phuong-an-quay-chi-keo-tha-neu-browser-khong-co-sorttop-n">7. Phương án quay chỉ kéo thả nếu Browser không có sort/Top N</h2>
+<p>Nếu không muốn đọc và chọn Top N bằng tay, dùng ba biến thể <strong>xếp bảng toàn bộ đội</strong> dưới đây. Bộ quay vẫn có 15 câu vì mỗi biến thể thay câu Top N tương ứng, không cộng thành câu mới. Dùng thống nhất phiên bản này trong manual, Excel và MDX, và đổi câu hỏi trên video/báo cáo.</p>
+<table>
+<thead>
+<tr>
+<th>Thay câu</th>
+<th>Câu hỏi dùng khi quay</th>
+<th>File MDX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q01</td>
+<td>Tỷ lệ thắng của tất cả đội miền Tây trong các trận Regular Season thuộc năm lịch 2022</td>
+<td>video/Q01_all_teams.mdx</td>
+</tr>
+<tr>
+<td>Q04</td>
+<td>Kiến tạo trung bình và tỷ lệ thắng của các đội từng thi đấu Playoffs trong dữ liệu</td>
+<td>video/Q04_all_teams.mdx</td>
+</tr>
+<tr>
+<td>Q13</td>
+<td>Điểm phản công trung bình và tỷ lệ thắng của tất cả đội mùa 2022–23</td>
+<td>video/Q13_all_teams.mdx</td>
+</tr>
+</tbody>
+</table>
+<p>Browser dùng chính fields/filters trong hướng dẫn, dừng trước bước chọn Top N. Excel dùng cùng Rows/Values/Filters, bỏ Top 10 Value Filter. MDX chạy file biến thể; sort chỉ đổi thứ tự, không giảm tập đội. Ghi rõ “toàn bộ đội”, không giữ tiêu đề Top N. Các file này chỉ thay phạm vi truy vấn cho video, không sửa cube hoặc kho.</p>
+<h2 id="8-kich-ban-quay-va-danh-sach-anh-ban-giao">8. Kịch bản quay và danh sách ảnh bàn giao</h2>
+<h3 id="81-thu-tu-quay-e-xuat">8.1. Thứ tự quay đề xuất</h3>
+<ol>
+<li>Quay mở đầu: tên đề tài, cube NBA DW, ba tác vụ sẽ thực hiện và danh sách 15 câu Q01–Q15. Ghi rõ dùng bộ gốc hay biến thể ở mục 7.</li>
+<li>Quay toàn bộ SSAS manual: lần lượt 15 câu; nói mã câu, câu hỏi, bộ lọc, tên chỉ tiêu trước khi kéo. Với Top N, ghi lại kết quả manual trước khi mở MDX để giữ tính độc lập của đối chiếu.</li>
+<li>Quay Excel: cùng thứ tự 15 câu, có Field List trong cảnh kéo; quay kết quả từng sheet. Q08 có trước/sau xoay; Q12 có trước/sau chuyển cấp.</li>
+<li>Quay MDX: cùng thứ tự, mở từng file; dừng ở mã và kết quả. Q08 quay thêm file phụ; Q12 chạy Q12.mdx; Q07 quay đủ GENERATE và cấp Division → Team. Bạn là người quay toàn bộ phần MDX này.</li>
+<li>Quay sheet DOI_CHIEU: nêu số mẫu đã kiểm tra, chênh lệch, nguyên nhân nếu khác. Kết thúc bằng nhận xét từ số thật.</li>
+<li>Có thể dựng video theo từng câu (SSAS → Excel → MDX → đối chiếu) để người xem dễ theo dõi, dù quay nguồn theo từng công cụ.</li>
+</ol>
+<h3 id="82-anh-toi-thieu-e-ua-vao-bao-cao">8.2. Ảnh tối thiểu để đưa vào báo cáo</h3>
+<table>
+<thead>
+<tr>
+<th>Nhóm ảnh</th>
+<th>Cần thấy rõ</th>
+<th>Tên file gợi ý</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kết nối</td>
+<td>SSAS server/database/cube đang dùng</td>
+<td>SETUP_CUBE.png</td>
+</tr>
+<tr>
+<td>Manual</td>
+<td>Field trong Data, bộ lọc, tên measure và kết quả</td>
+<td>Qxx_SSAS.png</td>
+</tr>
+<tr>
+<td>Excel</td>
+<td>Filters, Pivot, Field List đủ bốn vùng</td>
+<td>Qxx_EXCEL.png</td>
+</tr>
+<tr>
+<td>MDX</td>
+<td>Câu lệnh, database đang chọn, kết quả</td>
+<td>Qxx_MDX.png</td>
+</tr>
+<tr>
+<td>Slice &amp; dice</td>
+<td>Q02 với bộ lọc ba phân khu, ba tháng và năm</td>
+<td>Q02_DICE.png</td>
+</tr>
+<tr>
+<td>Pivot trước/sau</td>
+<td>Q08 Is Win ở Rows rồi Columns</td>
+<td>Q08_PIVOT_A.png; Q08_PIVOT_B.png</td>
+</tr>
+<tr>
+<td>Drill-down</td>
+<td>Q12 năm → quý, hoặc Q07 Division → Team</td>
+<td>Q12_YEAR.png; Q12_QUARTER.png</td>
+</tr>
+<tr>
+<td>Roll-up</td>
+<td>Q05 tổng hợp theo Era Label</td>
+<td>Q05_ROLLUP.png</td>
+</tr>
+<tr>
+<td>Hàm hỗ trợ</td>
+<td>Q07 phần GENERATE/EXISTS/TOPCOUNT và bảng kết quả</td>
+<td>Q07_GENERATE.png</td>
+</tr>
+<tr>
+<td>Đối chiếu</td>
+<td>Khóa so sánh, ba giá trị, chênh lệch và kết luận thật</td>
+<td>DOI_CHIEU.png</td>
+</tr>
+</tbody>
+</table>
+<p>Lưu đủ 45 ảnh kết quả cho 15 câu × ba công cụ, cộng ảnh thao tác trước/sau. Nếu một bảng quá cao, lấy hai ảnh có phần nhãn chồng nhau; không cắt mất bộ lọc. Đây là danh sách ảnh để chọn nguồn, không bắt buộc chèn toàn bộ ảnh vào báo cáo nếu trang quá dài.</p>
+<h3 id="83-chat-luong-canh-quay-e-cat-anh">8.3. Chất lượng cảnh quay để cắt ảnh</h3>
+<ul>
+<li>Quay màn hình ít nhất 1920×1080 nếu thiết bị cho phép; phóng chữ đủ đọc. Không để bảng bị cắt tên đội hoặc số thập phân.</li>
+<li>Mở dropdown bộ lọc một lần để quay giá trị chọn; đóng dropdown trước khi giữ cảnh kết quả. Không để con trỏ che số cần cắt.</li>
+<li>Giữ mỗi cảnh cuối 5–8 giây; các cảnh Q08/Q12 trước/sau giữ riêng. Không rê chuột liên tục trong khoảng giữ ảnh.</li>
+<li>Ghi file theo mã câu/công cụ; nếu dùng một video dài, bàn giao thêm bảng mốc thời gian. Không điền mốc dự kiến thành mốc thực tế.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Mã cảnh</th>
+<th>Mốc bắt đầu thật</th>
+<th>Mốc kết thúc thật</th>
+<th>Nội dung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q01_SSAS</td>
+<td>Điền sau quay</td>
+<td>Điền sau quay</td>
+<td>Bộ lọc và bảng kết quả manual</td>
+</tr>
+<tr>
+<td>Q01_EXCEL</td>
+<td>Điền sau quay</td>
+<td>Điền sau quay</td>
+<td>Field List và Pivot</td>
+</tr>
+<tr>
+<td>Q01_MDX</td>
+<td>Điền sau quay</td>
+<td>Điền sau quay</td>
+<td>Lệnh và kết quả</td>
+</tr>
+<tr>
+<td>Q08_PIVOT_A/B</td>
+<td>Điền sau quay</td>
+<td>Điền sau quay</td>
+<td>Trước/sau xoay</td>
+</tr>
+<tr>
+<td>Q12_YEAR/QUARTER</td>
+<td>Điền sau quay</td>
+<td>Điền sau quay</td>
+<td>Chuyển cấp</td>
+</tr>
+</tbody>
+</table>
+<h3 id="84-goi-ban-giao-cho-nguoi-viet-bao-cao">8.4. Gói bàn giao cho người viết báo cáo</h3>
+<ul>
+<li>Video gốc và video dựng nếu có; bảng mốc thời gian thật.</li>
+<li>Workbook có đủ 15 sheet Q01–Q15 và DOI_CHIEU; Q07 có đủ sáu phân khu, Q15 có cả hai hướng đối đầu. Workbook giữ kết nối cube nên máy mở lại cần quyền truy cập cùng SSAS server; ảnh/video vẫn dùng được khi không kết nối.</li>
+<li>Thư mục ảnh đặt tên theo mã ở trên.</li>
+<li>Các file MDX đã chạy, ghi rõ file gốc hay biến thể toàn bộ đội.</li>
+<li>Ghi chú server/database/cube, thời điểm refresh và các trường hợp đồng hạng/dữ liệu thiếu.</li>
+</ul>
+<h2 id="9-tham-chieu-thao-tac">9. Tham chiếu thao tác</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/browse-data-and-metadata-in-cube">Microsoft — Browse data and metadata in Cube</a>: Metadata, Filter, Data và thao tác xem cube.</li>
+<li><a href="https://learn.microsoft.com/en-us/analysis-services/multidimensional-tutorial/lesson-2-6-browsing-the-cube">Microsoft — Browsing the Cube</a>: Browser/Reconnect.</li>
+<li><a href="https://support.microsoft.com/en-us/excel/overview-of-online-analytical-processing-olap">Microsoft — Overview of OLAP</a>: Excel nhận tổng hợp từ OLAP server, không tự đổi hàm tổng hợp của value field.</li>
+<li><a href="https://support.microsoft.com/en-gb/excel/pivottable-options">Microsoft — PivotTable options</a>: hiển thị và bộ lọc PivotTable.</li>
+<li><a href="https://learn.microsoft.com/en-us/sql/mdx/generate-mdx">Microsoft — Generate</a>: áp dụng biểu thức tập theo từng phần tử.</li>
+</ul>
+<p>Các vị trí menu có thể khác theo phiên bản. Tên field trong hướng dẫn được lấy từ project hiện tại, không phải ảnh chụp trực tiếp của phiên bản đang mở trên máy người quay.</p></body></html>

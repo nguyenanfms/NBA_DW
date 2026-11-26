@@ -12,8 +12,8 @@
   DTS:LocaleID="1033"
   DTS:ObjectName="S"
   DTS:PackageType="5"
-  DTS:VersionBuild="76"
-  DTS:VersionGUID="{C219965C-33BB-47FD-A1E7-C65E2E5C6362}">
+  DTS:VersionBuild="77"
+  DTS:VersionGUID="{D23A47AF-4357-4CC7-A651-C05E9BDF5509}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -3546,13 +3546,13 @@
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Expression"
-                          name="Expression">((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} &gt;= 22014) ? (DT_WSTR,50)"3-Point Revolution Era" : ((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} &gt;= 21999) ? (DT_WSTR,50)"Pace Space Era" : ((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} &gt;= 21980) ? (DT_WSTR,50)"Jordan Era" : (DT_WSTR,50)"Early Pioneer Era"</property>
+                          name="Expression">((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} % 10000 &gt;= 2014) ? (DT_WSTR,50)"3-Point Revolution Era" : ((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} % 10000 &gt;= 1999) ? (DT_WSTR,50)"Pace Space Era" : ((DT_I4)#{Package\DFT - DimSeason\Sort.Outputs[Sort Output].Columns[season_id]} % 10000 &gt;= 1980) ? (DT_WSTR,50)"Jordan Era" : (DT_WSTR,50)"Early Pioneer Era"</property>
                         <property
                           containsID="true"
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">((DT_I4)season_id &gt;= 22014) ? (DT_WSTR,50)"3-Point Revolution Era" : ((DT_I4)season_id &gt;= 21999) ? (DT_WSTR,50)"Pace Space Era" : ((DT_I4)season_id &gt;= 21980) ? (DT_WSTR,50)"Jordan Era" : (DT_WSTR,50)"Early Pioneer Era"</property>
+                          name="FriendlyExpression">((DT_I4)season_id % 10000 &gt;= 2014) ? (DT_WSTR,50)"3-Point Revolution Era" : ((DT_I4)season_id % 10000 &gt;= 1999) ? (DT_WSTR,50)"Pace Space Era" : ((DT_I4)season_id % 10000 &gt;= 1980) ? (DT_WSTR,50)"Jordan Era" : (DT_WSTR,50)"Early Pioneer Era"</property>
                       </properties>
                     </outputColumn>
                     <outputColumn
@@ -10118,7 +10118,7 @@ where [refTable].[team_id] = ?</property>
         <NodeLayout
           Size="165.6,42.4"
           Id="Package\DFT - DimSeason"
-          TopLeft="577.480842511187,247.007664351115" />
+          TopLeft="577.480842511187,247.772370232798" />
         <NodeLayout
           Size="156,42.4"
           Id="Package\DFT - DimTeam"
@@ -10135,20 +10135,46 @@ where [refTable].[team_id] = ?</property>
           Size="234.4,41.6"
           Id="Package\SQL - Delete, Recreate All Tables"
           TopLeft="117.812494733371,67.6228062750584" />
+        <NodeLayout
+          Size="173.6,51.2"
+          Id="Package\SQL - Update Team Conference Division"
+          TopLeft="365.816327309339,164.411764561769" />
         <EdgeLayout
-          Id="Package.PrecedenceConstraints[Constraint 1]"
-          TopLeft="662.147934136202,289.407664351115">
+          Id="Package.PrecedenceConstraints[Constraint]"
+          TopLeft="316.312492833473,188.281319969616">
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,42.1718699084664"
+              EndConnector="49.503834475866,0"
               Start="0,0"
-              End="0,34.6718699084664">
+              End="42.003834475866,0">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,34.6718699084664" />
+                    End="42.003834475866,0" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package.PrecedenceConstraints[Constraint 1]"
+          TopLeft="662.147934136202,290.172370232798">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,41.4071640267834"
+              Start="0,0"
+              End="0,33.9071640267834">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,33.9071640267834" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -10163,14 +10189,14 @@ where [refTable].[team_id] = ?</property>
           <EdgeLayout.Curve>
             <mssgle:Curve
               StartConnector="{assembly:Null}"
-              EndConnector="0,34.7325961363779"
+              EndConnector="0,35.4973020180607"
               Start="0,0"
-              End="0,27.2325961363779">
+              End="0,27.9973020180607">
               <mssgle:Curve.Segments>
                 <mssgle:SegmentCollection
                   Capacity="5">
                   <mssgle:LineSegment
-                    End="0,27.2325961363779" />
+                    End="0,27.9973020180607" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>
@@ -10259,32 +10285,6 @@ where [refTable].[team_id] = ?</property>
                   Capacity="5">
                   <mssgle:LineSegment
                     End="-21.2499903701254,0" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <NodeLayout
-          Size="173.6,51.2"
-          Id="Package\SQL - Update Team Conference Division"
-          TopLeft="365.816327309339,164.411764561769" />
-        <EdgeLayout
-          Id="Package.PrecedenceConstraints[Constraint]"
-          TopLeft="316.312492833473,188.281319969616">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="49.503834475866,0"
-              Start="0,0"
-              End="42.003834475866,0">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="42.003834475866,0" />
                 </mssgle:SegmentCollection>
               </mssgle:Curve.Segments>
             </mssgle:Curve>

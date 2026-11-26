@@ -1,0 +1,540 @@
+\chapter{QUÁ TRÌNH XÂY DỰNG KHO DỮ LIỆU (SSIS)}
+\section{Chuẩn bị công cụ}
+
+Để thực hiện được quá trình SSIS [3], cần chuẩn bị các công cụ sau:
+\begin{itemize}
+\item Visual Studio 2022.
+\item SQL Server Integration Services Projects.
+\item Microsoft SQL Server Express và SQL Server Management Studio.
+\end{itemize}
+
+\underline{\textbf{Bước 1}}: Mở phần mềm Visual Studio 2022, chọn \textit{Continue without code}.
+
+\reportfigure{ssis/install_01.jpg}{Giao diện trang chủ Visual Studio 2022.}
+
+\underline{\textbf{Bước 2}}: Ở tab \textit{Extensions}, chọn \textit{Manage Extensions}.
+
+\reportfigure{ssis/install_02.jpg}{Chọn Manage Extensions ở tab Extensions.}
+
+\underline{\textbf{Bước 3}}: Tìm từ khóa ``integration'', chọn tiện ích \textbf{SQL Server Integration Services Projects} như hình dưới và tiến hành cài đặt.
+
+\reportfigure{ssis/install_03.jpg}{Tìm kiếm và cài đặt SQL Server Integration Services Projects.}
+
+\underline{\textbf{Bước 4}}: Hoàn thành cài đặt.
+
+\reportfigure{ssis/install_04.jpg}{Hoàn thành cài đặt SQL Server Integration Services Projects.}
+
+\section{Chuẩn bị cơ sở dữ liệu}
+
+\underline{\textbf{Bước 1}}: Kết nối đến máy chủ DESKTOP-AHL2RE7\textbackslash{}SQLEXPRESS bằng Windows Authentication. Cơ sở dữ liệu đích của project có tên NBA\_DW.
+
+\reportfigure{ssis/fig003.jpg}{Cấu hình kết nối đến NBA\_DW bằng Windows Authentication.}
+
+\reportfigure{ssis/fig004.jpg}{Kết quả Test Connection thành công trên SQLExpress.}
+
+\reportneedspace{115bp}
+\underline{\textbf{Bước 2}}: Khởi tạo cơ sở dữ liệu NBA\_DW nếu chưa tồn tại. Tệp src/sql/create\_dw\_tables.sql chứa lệnh tạo cơ sở dữ liệu và cấu trúc các bảng của kho dữ liệu.
+
+\begin{lstlisting}[language=TSQL]
+IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'NBA_DW')
+BEGIN
+    CREATE DATABASE NBA_DW;
+END;
+GO
+USE NBA_DW;
+GO
+\end{lstlisting}
+
+\reportfigure{ssis/fig005.jpg}{Câu lệnh khởi tạo và cơ sở dữ liệu NBA\_DW trong SQL Server Object Explorer.}
+
+Các tệp nguồn nằm trong dataset/processed, gồm teams\_merged.csv, players\_merged.csv, games\_merged.csv và player\_game.csv. Package đọc trực tiếp các tệp này; project không sử dụng một cơ sở dữ liệu riêng để lưu dữ liệu gốc.
+
+\section{Tạo mới project SSIS}
+
+\underline{\textbf{Bước 1}}: Trong Visual Studio, chọn Create a new project. Tìm và chọn template Integration Services Project.
+
+\reportfigure{ssis/fig006.jpg}{Màn hình tạo project với Integration Services Project trong danh sách template gần đây.}
+
+\underline{\textbf{Bước 2}}: Đặt tên project là nba\_datawarehouse\_ssis và chọn thư mục lưu tương ứng trong thư mục đồ án. Nếu dùng project đã có, mở nba\_datawarehouse\_ssis.sln để tiếp tục cấu hình.
+
+\reportfigure{ssis/fig007.jpg}{Tên và thư mục lưu project nba\_datawarehouse\_ssis.}
+
+\underline{\textbf{Bước 3}}: Mở Package.dtsx trong SSIS Packages. Package tổ chức tác vụ tại Control Flow và các luồng nạp dữ liệu tại Data Flow.
+
+Ở Connection Managers, project sử dụng kết nối OLE DB NBA\_DW\_SQLEXPRESS đến cơ sở dữ liệu NBA\_DW trên DESKTOP-AHL2RE7\textbackslash{}SQLEXPRESS và bốn kết nối tệp nguồn: Source\_Teams, Source Players, Source Games và Source Player Game.
+
+\section{Tạo bảng Dim và Fact}
+
+Kho dữ liệu gồm năm bảng chiều dim\_date, dim\_season, dim\_team, dim\_arena, dim\_player; bảng liên kết player\_game; và bảng fact\_team\_game. Mỗi dòng trong fact\_team\_game biểu diễn kết quả thi đấu của một đội trong một trận đấu.
+
+\underline{\textbf{Bước 1}}: Trong Control Flow, cấu hình Execute SQL Task có tên SQL - Delete, Recreate All Tables. Tác vụ sử dụng kết nối NBA\_DW\_SQLEXPRESS để xóa và tạo lại cấu trúc bảng, khóa chính, khóa ngoại và các chỉ mục theo SQL Statement trong package.
+
+\reportfigure{ssis/fig008.jpg}{Cấu hình Execute SQL Task khởi tạo các bảng.}
+
+\underline{\textbf{Bước 2}}: Liên kết các tác vụ bằng ràng buộc Success để chỉ thực hiện tác vụ kế tiếp khi tác vụ trước hoàn thành thành công.
+
+\reportfigure{ssis/fig009.jpg}{Thứ tự thực thi các tác vụ trong Control Flow.}
+
+Thứ tự thực thi trong project: SQL - Delete, Recreate All Tables → DFT - DimTeam → SQL - Update Team Conference Division → DFT - DimArena → DFT - DimSeason → DFT - DimPlayer → DFT - DimDate → DFT - PlayerGame → DFT - FactTeamGame. Tác vụ cập nhật phân loại đội bóng chỉ thực hiện sau khi nạp DimTeam thành công; các tác vụ được nối bằng ràng buộc Success.
+
+Mỗi lần chạy, package xóa và tạo lại các bảng rồi nạp lại toàn bộ dữ liệu; package chưa hỗ trợ nạp tăng dần.
+
+\subsection{Bảng Dim\_Team}
+
+Bảng dim\_team sử dụng team\_id làm khóa chính, lưu tên đội, tên viết tắt, thành phố, bang, conference và division.
+
+\underline{\textbf{Bước 1}}: Mở DFT - DimTeam. Flat File Source sử dụng Source\_Teams để đọc teams\_merged.csv. Kiểm tra Columns và Preview trước khi chuyển đổi.
+
+\reportfigure{ssis/fig010.jpg}{Chọn Source\_Teams trong Flat File Source của DFT - DimTeam.}
+
+\reportfigure{ssis/fig011.jpg}{Các cột đầu ra của Flat File Source cho DimTeam.}
+
+\reportfigure{ssis/fig012.jpg}{Preview dữ liệu đội bóng từ Source\_Teams.}
+
+\underline{\textbf{Bước 2}}: Dùng Data Conversion chuyển full\_name, abbreviation, city và state sang chuỗi Unicode với độ dài tương ứng 100, 10, 50 và 50.
+
+\reportfigure{ssis/fig013.jpg}{Data Conversion chuyển các thuộc tính đội bóng sang Unicode.}
+
+\underline{\textbf{Bước 3}}: Dùng Derived Column tạo conference và division với giá trị tạm “Unknown” để nạp vào dim\_team. Nhóm đưa quy tắc phân loại sang Execute SQL Task, vì ánh xạ 30 đội theo team\_id ngay trong Derived Column sẽ thành một biểu thức điều kiện rất dài và khó sửa. Các câu UPDATE được viết theo từng division, nên khi cần đổi phân loại chỉ phải sửa đúng nhóm đó. Sau khi Data Flow hoàn thành, Execute SQL Task ghi đè giá trị Unknown bằng miền và phân khu thật.
+
+\reportfigure{ssis/fig014.jpg}{Derived Column tạo conference và division.}
+
+\underline{\textbf{Bước 4}}: Cấu hình OLE DB Destination đến dbo.dim\_team. Ánh xạ các cột Copy đã chuyển sang Unicode, team\_id và hai cột được tạo thêm.
+
+\reportfigure{ssis/fig015.jpg}{Chọn bảng đích dbo.dim\_team.}
+
+\reportfigure{ssis/fig016.jpg}{Mappings của bảng dim\_team.}
+
+\reportfigure{ssis/fig017.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - DimTeam.}
+
+\underline{\textbf{Bước 5}}: Trong Control Flow, thêm Execute SQL Task “SQL - Update Team Conference Division” giữa DFT - DimTeam và DFT - DimArena. Chọn ConnectionType = OLE DB, Connection = NBA\_DW\_SQLEXPRESS, SQLSourceType = Direct input và ResultSet = None. Dùng các câu UPDATE theo team\_id trong src/sql/update\_conference\_divison\_forteamsdim.sql để phân loại 30 đội.
+
+\reportfigure{ssis/fig018.jpg}{Execute SQL Task cập nhật conference và division sau khi nạp DimTeam.}
+
+Eastern Conference gồm Atlantic, Central và Southeast; Western Conference gồm Northwest, Pacific và Southwest. Mỗi division gồm năm team\_id.
+
+Tác vụ hiện chạy trước DFT - DimSeason. Phần UPDATE season\_display trong script được thực hiện khi dim\_season chưa có dữ liệu sau khởi tạo, nên không dùng phần này để xác nhận định dạng mùa giải đã được cập nhật.
+
+\subsection{Bảng Dim\_Arena}
+
+Bảng dim\_arena lưu thông tin nhà thi đấu theo đội chủ quản. arena\_key tự tăng; team\_id dùng để tra cứu sân trong bảng Fact.
+
+\underline{\textbf{Bước 1}}: Mở DFT - DimArena. Trong Flat File Source, chọn Source\_Teams để đọc dữ liệu nhà thi đấu từ teams\_merged.csv; giữ giá trị NULL theo cấu hình và kiểm tra Columns.
+
+\reportfigure{ssis/fig019.jpg}{Cấu hình Flat File Source của DFT - DimArena.}
+
+\reportfigure{ssis/fig020.jpg}{Các cột nguồn của DFT - DimArena.}
+
+\underline{\textbf{Bước 2}}: Dùng Data Conversion chuyển arena, city, owner và head\_coach sang Unicode; chuyển team\_id sang số nguyên 8 byte. Các chuyển đổi khác giữ theo cấu hình component.
+
+\reportfigure{ssis/fig021.jpg}{Data Conversion cho dữ liệu nhà thi đấu.}
+
+\underline{\textbf{Bước 3}}: Cấu hình OLE DB Destination đến dbo.dim\_arena. Ánh xạ arena vào arena\_name và các thuộc tính còn lại; để arena\_key là <ignore> vì cột tự tăng.
+
+\reportfigure{ssis/fig022.jpg}{Chọn bảng đích dbo.dim\_arena.}
+
+\reportfigure{ssis/fig023.jpg}{Mappings của bảng dim\_arena.}
+
+\reportfigure{ssis/fig024.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - DimArena.}
+
+Luồng hiện tại không có Sort loại bỏ sân trùng. Khi kiểm tra, đối chiếu dữ liệu theo team\_id; không suy diễn mỗi dòng là một địa điểm nhà thi đấu duy nhất.
+
+\subsection{Bảng Dim\_Season}
+
+Bảng dim\_season lưu season\_id, season\_display, season\_type và era\_name; season\_id là khóa chính.
+
+\underline{\textbf{Bước 1}}: Mở DFT - DimSeason. Trong Flat File Source, chọn Source Games và lấy hai cột season\_id, season\_type.
+
+\reportfigure{ssis/fig025.jpg}{Chọn Source Games trong Flat File Source của DFT - DimSeason.}
+
+\reportfigure{ssis/fig026.jpg}{Chọn season\_id và season\_type làm đầu ra nguồn.}
+
+\underline{\textbf{Bước 2}}: Dùng Sort theo season\_id rồi season\_type và bật Remove rows with duplicate sort values.
+
+\reportfigure{ssis/fig027.jpg}{Sort loại bỏ các cặp mùa giải trùng.}
+
+\underline{\textbf{Bước 3}}: Dùng Derived Column chuyển season\_id sang số nguyên, season\_type sang Unicode; tạo season\_display và era\_name.
+
+\reportfigure{ssis/fig028.jpg}{Derived Column tạo các thuộc tính mùa giải.}
+
+season\_display hiện lưu season\_id dưới dạng chuỗi, chưa chuyển sang định dạng năm mùa giải YYYY-YY. era\_name được tạo bằng biểu thức điều kiện theo các ngưỡng 22014, 21999 và 21980 như cấu hình trong hình. Do season\_id chứa cả mã loại mùa giải và năm, phép so sánh trực tiếp này chưa phân nhóm kỷ nguyên thống nhất giữa Pre Season, Regular Season và Playoffs. Vì vậy era\_name chưa được dùng khi đánh giá chất lượng dữ liệu sau nạp.
+
+\underline{\textbf{Bước 4}}: Cấu hình OLE DB Destination đến dbo.dim\_season. Ánh xạ season\_id\_converted vào season\_id, season\_type\_converted vào season\_type và hai thuộc tính còn lại.
+
+\reportfigure{ssis/fig029.jpg}{Chọn bảng đích dbo.dim\_season.}
+
+\reportfigure{ssis/fig030.jpg}{Mappings của bảng dim\_season.}
+
+\reportfigure{ssis/fig031.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - DimSeason.}
+
+\subsection{Bảng Dim\_Player}
+
+Bảng dim\_player dùng player\_id làm khóa chính, lưu thông tin cầu thủ phục vụ phân tích hồ sơ và sự nghiệp thi đấu.
+
+\underline{\textbf{Bước 1}}: Mở DFT - DimPlayer. Flat File Source sử dụng Source Players để đọc players\_merged.csv. Kiểm tra Columns và tùy chọn giữ giá trị NULL.
+
+\reportfigure{ssis/fig032.jpg}{Cấu hình Flat File Source của DFT - DimPlayer.}
+
+\reportfigure{ssis/fig033.jpg}{Các cột nguồn của dữ liệu cầu thủ.}
+
+\underline{\textbf{Bước 2}}: Dùng Data Conversion chuyển full\_name, country, height và position sang Unicode với độ dài 100, 50, 10 và 30.
+
+\reportfigure{ssis/fig034.jpg}{Data Conversion cho các thuộc tính cầu thủ.}
+
+\underline{\textbf{Bước 3}}: Cấu hình OLE DB Destination đến dbo.dim\_player và ánh xạ đủ mười hai thuộc tính, sử dụng các cột Copy cho dữ liệu đã chuyển đổi.
+
+\reportfigure{ssis/fig035.jpg}{Chọn bảng đích dbo.dim\_player.}
+
+\reportfigure{ssis/fig036.jpg}{Mappings của bảng dim\_player.}
+
+\reportfigure{ssis/fig037.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - DimPlayer.}
+
+\subsection{Bảng Dim\_Date}
+
+Bảng dim\_date lưu thuộc tính thời gian để phân tích trận đấu theo ngày, tháng, quý và năm. Khóa chính date\_key có định dạng YYYYMMDD.
+
+\underline{\textbf{Bước 1}}: Mở DFT - DimDate. Trong Flat File Source, chọn Source Games và chỉ lấy cột game\_date từ games\_merged.csv.
+
+\reportfigure{ssis/fig038.jpg}{Chọn Source Games trong Flat File Source của DFT - DimDate.}
+
+\reportfigure{ssis/fig039.jpg}{Chọn cột game\_date làm đầu ra của Flat File Source.}
+
+\underline{\textbf{Bước 2}}: Cấu hình Sort theo game\_date tăng dần và chọn Remove rows with duplicate sort values để loại bỏ các ngày trùng.
+
+\reportfigure{ssis/fig040.jpg}{Sort lấy danh sách ngày không trùng.}
+
+\reportneedspace{125bp}
+\underline{\textbf{Bước 3}}: Dùng Derived Column tạo tám cột: full\_date, year\_number, month\_number, quarter\_number, date\_key, is\_weekend, month\_name và day\_of\_week\_name. Biểu thức tạo date\_key như sau:
+
+\begin{lstlisting}[language=SSISExpr]
+(DT_I4)(YEAR((DT_DBDATE)SUBSTRING(game_date,1,10))*10000
++ MONTH((DT_DBDATE)SUBSTRING(game_date,1,10))*100
++ DAY((DT_DBDATE)SUBSTRING(game_date,1,10)))
+\end{lstlisting}
+
+\reportfigure{ssis/fig041.jpg}{Derived Column tạo thuộc tính thời gian của dim\_date.}
+
+month\_name và day\_of\_week\_name được tạo từ game\_date bằng TOKEN, lấy tên tiếng Anh theo chỉ số tháng và thứ trong tuần. Hai cột dùng kiểu Unicode DT\_WSTR với độ dài 15. Biểu thức tên thứ sử dụng danh sách từ Sunday đến Saturday, tương ứng chỉ số DATEPART("dw") từ 1 đến 7 trên môi trường thực hiện; is\_weekend đánh dấu các ngày cuối tuần.
+
+\reportneedspace{39bp}
+\begin{lstlisting}[language=SSISExpr]
+month_name = (DT_WSTR,15)TOKEN("January|February|March|April|May|June|July|August|September|October|November|December","|",MONTH((DT_DBDATE)SUBSTRING(game_date,1,10)))
+\end{lstlisting}
+
+\reportneedspace{39bp}
+\begin{lstlisting}[language=SSISExpr]
+day_of_week_name = (DT_WSTR,15)TOKEN("Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday","|",DATEPART("dw",(DT_DBDATE)SUBSTRING(game_date,1,10)))
+\end{lstlisting}
+
+\underline{\textbf{Bước 4}}: Cấu hình OLE DB Destination sử dụng kết nối NBA\_DW\_SQLEXPRESS, chọn dbo.dim\_date và ánh xạ đủ tám thuộc tính trong Mappings.
+
+\reportfigure{ssis/fig042.jpg}{Chọn kết nối NBA\_DW\_SQLEXPRESS và bảng đích dbo.dim\_date.}
+
+\reportfigure{ssis/fig043.jpg}{Mappings của bảng dim\_date.}
+
+\reportfigure{ssis/fig044.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - DimDate.}
+
+\subsection{Bảng Player\_Game (bảng cầu nối)}
+
+Bảng player\_game lưu game\_id, player\_id và team\_id. Khóa chính là (game\_id, player\_id); player\_id tham chiếu dim\_player và team\_id tham chiếu dim\_team.
+
+\underline{\textbf{Bước 1}}: Mở DFT - PlayerGame. Flat File Source dùng Source Player Game để đọc player\_game.csv. Kiểm tra Preview và ba cột đầu ra.
+
+\reportfigure{ssis/fig045.jpg}{Cấu hình Flat File Source của DFT - PlayerGame.}
+
+\reportfigure{ssis/fig046.jpg}{Preview dữ liệu liên kết cầu thủ với trận đấu.}
+
+\reportfigure{ssis/fig047.jpg}{Chọn game\_id, player\_id và team\_id làm đầu ra nguồn.}
+
+\underline{\textbf{Bước 2}}: Dùng Data Conversion chuyển game\_id sang chuỗi Unicode có độ dài 30.
+
+\reportfigure{ssis/fig048.jpg}{Data Conversion chuyển mã trận đấu sang Unicode.}
+
+\underline{\textbf{Bước 3}}: Cấu hình OLE DB Destination đến dbo.player\_game, sử dụng Table or view - fast load và ánh xạ ba thuộc tính.
+
+\reportfigure{ssis/fig049.jpg}{Cấu hình nạp nhanh vào dbo.player\_game.}
+
+\reportfigure{ssis/fig050.jpg}{Mappings của bảng player\_game.}
+
+\reportfigure{ssis/fig051.jpg}{Luồng dữ liệu hoàn chỉnh của DFT - PlayerGame.}
+
+game\_id dùng để liên hệ với fact\_team\_game; không có khóa ngoại trực tiếp từ game\_id đến bảng Fact vì một trận có nhiều dòng đội bóng.
+
+\subsection{Bảng Fact\_Team\_Game}
+
+Mỗi dòng fact\_team\_game biểu diễn kết quả của một đội trong một trận. Luồng ETL tách dữ liệu đội nhà và đội khách từ một dòng nguồn thành hai dòng chuẩn hóa.
+
+\underline{\textbf{Bước 1}}: Mở DFT - FactTeamGame. Flat File Source sử dụng Source Games để đọc games\_merged.csv và lấy các cột mã trận, ngày, mùa giải cùng chỉ số của hai đội.
+
+\reportfigure{ssis/fig052.jpg}{Cấu hình Flat File Source của DFT - FactTeamGame.}
+
+\reportfigure{ssis/fig053.jpg}{Các cột đầu ra nguồn của bảng Fact.}
+
+\underline{\textbf{Bước 2}}: Dùng Multicast chia mỗi dòng đến DC Home và DC Away.
+
+\reportfigure{ssis/fig054.jpg}{Luồng DFT - FactTeamGame và hai nhánh Home, Away.}
+
+\underline{\textbf{Bước 3}}: Trong DC Home, tạo team\_id từ team\_id\_home, opponent\_id từ team\_id\_away, is\_home = 1 và is\_win từ wl\_home; lấy các chỉ số đội nhà làm chỉ số của đội thi đấu.
+
+\reportfigure{ssis/fig055.jpg}{Derived Column chuẩn hóa các thuộc tính đội nhà.}
+
+\underline{\textbf{Bước 4}}: Trong DC Away, tạo team\_id từ team\_id\_away, opponent\_id từ team\_id\_home, is\_home = 0 và is\_win từ wl\_away; lấy các chỉ số đội khách làm chỉ số của đội thi đấu.
+
+\reportfigure{ssis/fig056.jpg}{Derived Column chuẩn hóa các thuộc tính đội khách.}
+
+Cả hai nhánh tạo date\_key, season\_id\_int, game\_count = 1 và giữ home\_team\_id để tra cứu sân nhà cho hai dòng của cùng trận.
+
+\underline{\textbf{Bước 5}}: Dùng Union All hợp nhất hai nhánh, ánh xạ các thuộc tính đã chuẩn hóa vào cùng cấu trúc đầu ra.
+
+\reportfigure{ssis/fig057.jpg}{Union All hợp nhất các cột đã chuẩn hóa.}
+
+\underline{\textbf{Bước 6}}: Cấu hình Lookup dùng Full cache và OLE DB, chọn dbo.dim\_arena. Nối home\_team\_id với team\_id và lấy arena\_key. Ignore failure được dùng cho dòng không khớp; kiểm tra arena\_key NULL sau khi nạp.
+
+\reportfigure{ssis/fig058.jpg}{Cấu hình General của Lookup.}
+
+\reportfigure{ssis/fig059.jpg}{Chọn kết nối và bảng dim\_arena trong Lookup.}
+
+\reportfigure{ssis/fig060.jpg}{Lookup nối home\_team\_id với team\_id để lấy arena\_key.}
+
+\underline{\textbf{Bước 7}}: Dùng Data Conversion sau Lookup để chuyển game\_id sang Unicode có độ dài 30.
+
+\reportfigure{ssis/fig061.jpg}{Data Conversion chuyển game\_id sau Lookup.}
+
+\underline{\textbf{Bước 8}}: Cấu hình OLE DB Destination đến dbo.fact\_team\_game, chọn Table or view - fast load. Ánh xạ các khóa, cờ và chỉ số; fact\_id để <ignore> vì tự tăng, game\_count lấy từ cột đã tạo.
+
+\reportfigure{ssis/fig062.jpg}{Cấu hình bảng đích fact\_team\_game.}
+
+\reportfigure{ssis/fig063.jpg}{Mappings đầy đủ của bảng fact\_team\_game.}
+
+Bảng Fact tham chiếu dim\_date, dim\_season, dim\_team và dim\_arena. team\_id và opponent\_id cùng liên kết đến dim\_team với hai vai trò khác nhau.
+
+\section{Chạy dự án SSIS}
+
+\underline{\textbf{Bước 1}}: Kiểm tra đường dẫn bốn tệp nguồn và kết nối NBA\_DW\_SQLEXPRESS trong Connection Managers. Đối chiếu các cột nguồn, kiểu dữ liệu, biểu thức chuyển đổi và Mappings của bảng đích.
+
+\underline{\textbf{Bước 2}}: Chạy Package.dtsx bằng Start. Theo dõi tác vụ khởi tạo bảng và lần lượt các Data Flow Task trong Control Flow.
+
+\reportfigure{ssis/fig064.jpg}{Control Flow chạy thành công, gồm tác vụ cập nhật conference/division.}
+
+\underline{\textbf{Bước 3}}: Mở Execution Results hoặc Progress để kiểm tra trạng thái kết thúc và các thông báo thực thi. Các cảnh báo về cột đầu ra không được sử dụng chỉ gợi ý bỏ cột thừa để luồng chạy nhanh hơn, không làm sai dữ liệu nạp.
+
+Kết quả chạy package trên SQLExpress cho thấy cả chín tác vụ trong Control Flow hoàn thành với dấu tích xanh, gồm SQL - Update Team Conference Division. Thanh trạng thái hiển thị “Package execution completed with success”. Kết quả nạp được đối chiếu bằng các truy vấn ở mục 2.6.
+
+Ảnh Control Flow xác nhận package thực thi thành công. Các truy vấn tiếp theo kiểm tra số dòng, tính duy nhất, khóa tham chiếu và các thuộc tính đã biến đổi trong kho dữ liệu.
+
+\section{Kiểm tra dữ liệu các bảng}
+
+Sau khi package hoàn thành, thực hiện các truy vấn chỉ đọc trong NBA\_DW trên SQL Server Express để kiểm tra số dòng, dữ liệu mẫu, tính duy nhất và toàn vẹn tham chiếu. Các kết quả trong mục này được chạy ngày 15/10/2026, sau khi đã cập nhật tên tháng, tên thứ và phân loại conference/division.
+
+Mở cửa sổ truy vấn, chọn cơ sở dữ liệu NBA\_DW hoặc chạy USE NBA\_DW trước khi chạy các câu lệnh. Có thể chạy toàn bộ tệp src/sql/check\_dw\_data.sql rồi chụp các lưới kết quả tương ứng.
+
+\reportneedspace{115bp}
+\subsection{Kiểm tra số dòng sau khi nạp}
+
+\begin{lstlisting}[language=TSQL]
+SELECT 'dim_date' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.dim_date
+UNION ALL
+SELECT 'dim_season' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.dim_season
+UNION ALL
+SELECT 'dim_team' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.dim_team
+UNION ALL
+SELECT 'dim_arena' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.dim_arena
+UNION ALL
+SELECT 'dim_player' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.dim_player
+UNION ALL
+SELECT 'player_game' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.player_game
+UNION ALL
+SELECT 'fact_team_game' AS ten_bang, COUNT_BIG(*) AS so_dong FROM dbo.fact_team_game;
+\end{lstlisting}
+
+\reportfigure{ssis/fig065.jpg}{Truy vấn và số dòng thực tế của bảy bảng sau khi nạp SSIS.}
+
+Số dòng thực tế: dim\_team 30; dim\_arena 25; dim\_season 152; dim\_player 4.831; dim\_date 12.398; player\_game 616.542; fact\_team\_game 127.406. Số dòng Fact tương ứng 63.703 trận nguồn, mỗi trận tạo hai dòng cho đội nhà và đội khách. Khi đối chiếu CSV, không tính dòng tiêu đề vào số bản ghi.
+
+\reportneedspace{115bp}
+\subsection{Kiểm tra dữ liệu mẫu}
+
+Các truy vấn và ảnh kết quả được trình bày riêng cho từng bảng, theo thứ tự nạp trong Control Flow. Ảnh thể hiện các dòng mẫu sau khi chạy phiên bản cập nhật.
+
+\textbf{Kiểm tra dữ liệu mẫu dim\_team}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.dim_team ORDER BY team_id;
+\end{lstlisting}
+
+\reportfigure{ssis/fig066.jpg}{Dữ liệu dim\_team có conference và division sau cập nhật.}
+
+Các dòng mẫu đã có conference và division thay cho Unknown: Atlanta Hawks thuộc Eastern Conference/Southeast; Boston Celtics thuộc Eastern Conference/Atlantic. Kiểm tra trên dim\_team cho thấy cả 30 đội đã có phân loại và không còn conference hoặc division là Unknown.
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu dim\_arena}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.dim_arena ORDER BY arena_key;
+\end{lstlisting}
+
+\reportfigure{ssis/fig067.jpg}{Dữ liệu mẫu của dim\_arena.}
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu dim\_season}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.dim_season ORDER BY season_id;
+\end{lstlisting}
+
+\reportfigure{ssis/fig068.jpg}{Dữ liệu mẫu của dim\_season.}
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu dim\_player}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.dim_player ORDER BY player_id;
+\end{lstlisting}
+
+\reportfigure{ssis/fig069.jpg}{Dữ liệu mẫu của dim\_player.}
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu dim\_date}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.dim_date ORDER BY date_key;
+\end{lstlisting}
+
+\reportfigure{ssis/fig070.jpg}{Dữ liệu dim\_date có tên tháng và tên thứ sau cập nhật.}
+
+Tên tháng và thứ được tạo theo full\_date: 26/11/1946 là November/Tuesday; 30/11/1946 là November/Saturday, với is\_weekend = 1.
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu player\_game}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.player_game ORDER BY game_id, player_id;
+\end{lstlisting}
+
+\reportfigure{ssis/fig071.jpg}{Dữ liệu mẫu của player\_game.}
+
+\reportneedspace{99bp}
+\textbf{Kiểm tra dữ liệu mẫu fact\_team\_game}
+
+\begin{lstlisting}[language=TSQL]
+SELECT TOP (10) * FROM dbo.fact_team_game ORDER BY fact_id;
+\end{lstlisting}
+
+\textit{(a) Khóa tham chiếu, cờ trạng thái, điểm số và hiệu số}
+
+\reportfigure{ssis/fig072.jpg}{Dữ liệu mẫu fact\_team\_game được chia thành hai phần để đọc rõ các cột (phần a).}
+
+\textit{(b) Các chỉ số thống kê còn lại theo cùng thứ tự dòng ở phần (a)}
+
+\reportfigure{ssis/fig073.jpg}{Dữ liệu mẫu fact\_team\_game được chia thành hai phần để đọc rõ các cột (phần b).}
+
+\reportneedspace{115bp}
+\subsection{Kiểm tra bản ghi trùng và hạt dữ liệu}
+
+\begin{lstlisting}[language=TSQL]
+SELECT game_id, team_id, COUNT(*) AS so_dong
+FROM dbo.fact_team_game
+GROUP BY game_id, team_id HAVING COUNT(*) > 1;
+
+SELECT game_id, player_id, COUNT(*) AS so_dong
+FROM dbo.player_game
+GROUP BY game_id, player_id HAVING COUNT(*) > 1;
+
+SELECT game_id, COUNT(*) AS so_dong
+FROM dbo.fact_team_game GROUP BY game_id
+HAVING COUNT(*) <> 2
+ OR SUM(CASE WHEN is_home = 1 THEN 1 ELSE 0 END) <> 1
+ OR SUM(CASE WHEN is_home = 0 THEN 1 ELSE 0 END) <> 1;
+\end{lstlisting}
+
+\reportfigure{ssis/fig074.jpg}{Ba truy vấn không phát hiện dòng trùng hoặc trận vi phạm cấu trúc hai đội.}
+
+Cả ba truy vấn không trả về bản ghi bất thường: không trùng cặp (game\_id, team\_id) trong Fact hoặc (game\_id, player\_id) trong player\_game. Các trận hiện có trong Fact đều có đúng hai dòng, gồm một đội sân nhà và một đội sân khách.
+
+\reportneedspace{115bp}
+\subsection{Kiểm tra toàn vẹn tham chiếu}
+
+\begin{lstlisting}[language=TSQL]
+SELECT 'fact_date' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.fact_team_game AS f LEFT JOIN dbo.dim_date AS d
+ ON f.date_key = d.date_key
+WHERE f.date_key IS NOT NULL AND d.date_key IS NULL
+UNION ALL
+SELECT 'fact_season' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.fact_team_game AS f LEFT JOIN dbo.dim_season AS d
+ ON f.season_id = d.season_id
+WHERE f.season_id IS NOT NULL AND d.season_id IS NULL
+UNION ALL
+SELECT 'fact_team' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.fact_team_game AS f LEFT JOIN dbo.dim_team AS d
+ ON f.team_id = d.team_id
+WHERE f.team_id IS NOT NULL AND d.team_id IS NULL
+UNION ALL
+SELECT 'fact_opponent' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.fact_team_game AS f LEFT JOIN dbo.dim_team AS d
+ ON f.opponent_id = d.team_id
+WHERE f.opponent_id IS NOT NULL AND d.team_id IS NULL
+UNION ALL
+SELECT 'fact_arena' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.fact_team_game AS f LEFT JOIN dbo.dim_arena AS d
+ ON f.arena_key = d.arena_key
+WHERE f.arena_key IS NOT NULL AND d.arena_key IS NULL
+UNION ALL
+SELECT 'player_game_player' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.player_game AS f LEFT JOIN dbo.dim_player AS d
+ ON f.player_id = d.player_id
+WHERE f.player_id IS NOT NULL AND d.player_id IS NULL
+UNION ALL
+SELECT 'player_game_team' AS quan_he, COUNT_BIG(*) AS so_dong_mo_coi
+FROM dbo.player_game AS f LEFT JOIN dbo.dim_team AS d
+ ON f.team_id = d.team_id
+WHERE f.team_id IS NOT NULL AND d.team_id IS NULL;
+\end{lstlisting}
+
+\reportfigure{ssis/fig075.jpg}{Cả bảy quan hệ đều có số bản ghi mồ côi bằng 0.}
+
+Cả bảy quan hệ có số bản ghi mồ côi bằng 0. Các khóa tham chiếu khác NULL đều tìm được bản ghi tương ứng trong bảng chiều. arena\_key NULL được kiểm tra riêng ở mục 2.6.5.
+
+\reportneedspace{115bp}
+\subsection{Kiểm tra các chỉ số và dữ liệu thiếu}
+
+\begin{lstlisting}[language=TSQL]
+SELECT COUNT_BIG(*) AS so_dong_thieu_san
+FROM dbo.fact_team_game WHERE arena_key IS NULL;
+
+SELECT COUNT_BIG(*) AS so_dong_sai_hieu_so
+FROM dbo.fact_team_game
+WHERE ABS(plus_minus - (pts - pts_opponent)) > 0.001;
+
+SELECT COUNT_BIG(*) AS so_dong_sai_co
+FROM dbo.fact_team_game
+WHERE is_home NOT IN (0, 1) OR is_win NOT IN (0, 1)
+ OR game_count <> 1;
+
+SELECT COUNT_BIG(*) AS lien_ket_khong_co_trong_fact
+FROM dbo.player_game AS p
+WHERE NOT EXISTS (SELECT 1 FROM dbo.fact_team_game AS f
+ WHERE f.game_id = p.game_id AND f.team_id = p.team_id);
+\end{lstlisting}
+
+\reportfigure{ssis/fig076.jpg}{Kết quả kiểm tra sân, hiệu số, cờ trạng thái và liên kết với Fact.}
+
+Kết quả có 20.520 dòng Fact thiếu arena\_key. Cột arena trong teams\_merged.csv bị thiếu ở năm đội: Boston Celtics, Cleveland Cavaliers, New Orleans Pelicans, New York Knicks và Orlando Magic. Trong DFT - DimArena, Flat File Source giữ giá trị NULL; cột đích arena\_name có ràng buộc NOT NULL, còn Error disposition của OLE DB Destination được đặt là Ignore failure. Vì vậy, năm dòng không thỏa ràng buộc không được nạp và dim\_arena có 25 dòng. Tiếp theo, Lookup trong luồng Fact không tìm thấy sân của năm đội chủ nhà này; cấu hình Ignore failure của Lookup cho phép tiếp tục nạp với arena\_key là NULL.
+
+Đối chiếu games\_merged.csv cho thấy năm đội trên có tổng cộng 10.260 trận sân nhà. Mỗi trận được tách thành hai dòng Fact cho đội nhà và đội khách, cùng tra cứu sân theo đội chủ nhà; do đó 10.260 × 2 = 20.520 dòng thiếu mã sân, khớp kết quả truy vấn. Ngoài ra, hai trận giao hữu Pre Season (\code{10700072} và \code{10800035}) thiếu nhãn \code{wl_home}/\code{wl_away} trong dữ liệu gốc nên cả hai lượt đều mang cờ \code{is_win = 0}, dẫn đến tổng số lượt thắng hợp lệ là 63.701 trên tổng số 63.703 trận (giữ đủ hai trận để thống kê đầy đủ điểm số). Số dòng sai hiệu số, sai cờ trạng thái và liên kết player\_game không có trong Fact đều bằng 0.
+
+\textbf{Nhận xét kết quả:} vấn đề dữ liệu thiếu được ghi nhận trong nhóm kiểm tra là 20.520 dòng Fact không có arena\_key, do nguồn thiếu tên sân của năm đội. Các kiểm tra còn lại về số dòng, trùng lặp, khóa tham chiếu, hiệu số và cờ trạng thái đều đạt.
+
+\section{Lược đồ dữ liệu sau khi hoàn thành}
+
+Sau khi nạp và kiểm tra, NBA\_DW có cấu trúc như hình dưới. fact\_team\_game là bảng trung tâm, nối với các bảng chiều để phân tích kết quả theo thời gian, mùa giải, đội bóng và nhà thi đấu.
+
+\reportfigure{ssis/fig077.jpg}{Lược đồ Star Schema của kho dữ liệu NBA\_DW.}
+
+Các quan hệ khóa ngoại của bảng Fact gồm date\_key → dim\_date, season\_id → dim\_season, team\_id và opponent\_id → dim\_team, arena\_key → dim\_arena. Bảng player\_game tham chiếu dim\_player qua player\_id và dim\_team qua team\_id; game\_id được dùng để liên hệ dữ liệu tham gia trận với bảng Fact.
+
+\section{Đánh giá kết quả và hạn chế}
+
+Quy trình SSIS đã nạp đủ số bản ghi theo các tệp CSV đã tiền xử lý và giữ đúng hạt dữ liệu một đội trong một trận ở bảng Fact. Các truy vấn kiểm tra không tìm thấy bản ghi trùng, trận có số dòng khác hai, khóa tham chiếu mồ côi, hiệu số sai hoặc liên kết player\_game không có trong Fact.
+
+Các hạn chế còn lại gồm dữ liệu nhà thi đấu bị thiếu ở năm đội, season\_display chưa định dạng theo năm mùa giải và era\_name chưa phân nhóm thống nhất theo năm. Ngoài ra, thông tin đội bóng, conference/division và nhà thi đấu được ánh xạ theo danh mục nguồn, chưa quản lý lịch sử thay đổi theo từng mùa. Package hiện nạp lại toàn bộ dữ liệu; cơ chế nạp tăng dần và lưu riêng các dòng lỗi là các hướng hoàn thiện tiếp theo.

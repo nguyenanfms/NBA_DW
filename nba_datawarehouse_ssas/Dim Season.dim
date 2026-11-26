@@ -1,4 +1,4 @@
-﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="59c76b69-fc6c-4e1e-8a00-4692975742fd" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="2cc85927-7821-4e97-bc99-a1eac0fe7fa4" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Dim Season</ID>
   <Name>Dim Season</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -6,6 +6,32 @@
   <Annotations>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+      <Value>
+        <dds xmlns="">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="2" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4012" scrolltop="-12171" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="23474" y="27369" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+            <font>
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
+            </font>
+            <mouseicon>
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
+            </mouseicon>
+          </diagram>
+          <layoutmanager>
+            <ddsxmlobj />
+          </layoutmanager>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="dim_season" left="-3451" top="-11748" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3154" height="3027" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000520c0000d30b0000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_dim_season" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+        </dds>
+      </Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
@@ -21,19 +47,19 @@
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
-      <Value>0</Value>
+      <Value>-4012</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
-      <Value>0</Value>
+      <Value>-12171</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
-      <Value>0</Value>
+      <Value>-3451</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
-      <Value>0</Value>
+      <Value>-11748</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
@@ -42,47 +68,47 @@
   </Annotations>
   <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
   <State>Unprocessed</State>
-  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="266b9bb6-9093-41c0-8ff3-89b97e35ce3f">
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="2088f715-1b37-4650-b4dd-3540b5989a35">
     <DataSourceViewID>NBA DW</DataSourceViewID>
   </Source>
-  <ErrorConfiguration dwd:design-time-name="e735603b-a997-4e09-8a0d-776097962db0">
+  <ErrorConfiguration dwd:design-time-name="18d8b5ed-2985-476f-b118-1ee70c39e2dd">
     <KeyNotFound>ReportAndStop</KeyNotFound>
     <KeyDuplicate>ReportAndStop</KeyDuplicate>
     <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
   </ErrorConfiguration>
   <CurrentStorageMode>Molap</CurrentStorageMode>
   <Attributes>
-    <Attribute dwd:design-time-name="0d41bb23-9de6-4f13-a4ec-cc3312be16e5">
+    <Attribute dwd:design-time-name="f269f736-1e8e-4fd5-bb08-9d04b8101574">
       <ID>Season Id</ID>
       <Name>Season Id</Name>
       <Usage>Key</Usage>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="dae71a43-29a5-482d-b560-2aaeecae0415">
+        <KeyColumn dwd:design-time-name="cf6f8852-2d62-4bfd-9e2d-de0f4774546a">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="02da26ae-ad18-403a-8e85-6a446a513e92">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="de0bb200-0eec-49e9-a4ac-e2090a25d700">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>season_id</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <AttributeRelationships>
-        <AttributeRelationship dwd:design-time-name="33d39d06-99cf-461a-b91e-49ea75c3214a">
+        <AttributeRelationship dwd:design-time-name="cfe6d916-ecfe-4a67-8123-b3681d6888f0">
           <AttributeID>Season Display</AttributeID>
           <Name>Season Display</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="cdc578b5-29ad-4d5b-84d0-efb7351fae5d">
+        <AttributeRelationship dwd:design-time-name="6cc87913-7b1f-4b8c-a439-e31af9e8902b">
           <AttributeID>Season Type</AttributeID>
           <Name>Season Type</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="7d178181-82a3-477f-ba5a-25261177a15b">
+        <AttributeRelationship dwd:design-time-name="467fa187-dc11-482b-b791-3d5720a5d364">
           <AttributeID>Era Name</AttributeID>
           <Name>Era Name</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="85971e21-03ee-423f-b26c-d31ba4fde78a">
           <AttributeID>Season Label</AttributeID>
           <Name>Season Label</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="cff123c2-c9c3-4956-a0c9-bbf3bd918a15">
           <AttributeID>Era Label</AttributeID>
           <Name>Era Label</Name>
         </AttributeRelationship>
@@ -91,14 +117,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="4b663e86-8158-42b1-abe5-b6ea8fd07e83">
+    <Attribute dwd:design-time-name="2222bacf-947f-4042-b104-b0ebcb7b2238">
       <ID>Season Display</ID>
       <Name>Season Display</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="0cdb055c-9eaa-4cfc-97b1-cc6e92f3c122">
+        <KeyColumn dwd:design-time-name="7a3c25a6-016b-43a3-b965-c145eb71bc7d">
           <DataType>WChar</DataType>
           <DataSize>15</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="42b7989e-6450-49dd-9bc0-853b4191ad09">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="39e218d6-598f-47b0-ba4d-4c37704c777e">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>season_display</ColumnID>
           </Source>
@@ -108,14 +134,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="58b7cdd2-e61c-4e03-bff6-5b453c08487d">
+    <Attribute dwd:design-time-name="ec8a072b-d4f2-4364-8949-8549d62f77fe">
       <ID>Season Type</ID>
       <Name>Season Type</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="8d743fe1-37e1-41b7-b9bb-9a7e743952f7">
+        <KeyColumn dwd:design-time-name="dd6c9ee3-4ad5-4610-8385-bbb1ad3ac9ef">
           <DataType>WChar</DataType>
           <DataSize>30</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="48618c70-b076-4aac-b914-27fea32637ec">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="95c96b66-04c4-4ec6-aee2-829cc26217ee">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>season_type</ColumnID>
           </Source>
@@ -125,14 +151,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="650f8186-bdb4-4172-9a6a-7631f402fd6a">
+    <Attribute dwd:design-time-name="9f5145b2-a639-4099-9b76-8ff9f9e8ba6b">
       <ID>Era Name</ID>
       <Name>Era Name</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="dd143fa0-bd90-4b01-8aeb-f537a8fde27d">
+        <KeyColumn dwd:design-time-name="c3348e06-6299-411f-92eb-715a6a2bf459">
           <DataType>WChar</DataType>
           <DataSize>50</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="36982374-130f-4835-bbf3-695f2b49d7e5">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="84108cb0-ec3d-4de3-a870-f16dbd628c40">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>era_name</ColumnID>
           </Source>
@@ -142,35 +168,39 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="abc11ad8-7db7-48fa-b653-ebfeb2c23226">
       <ID>Season Label</ID>
       <Name>Season Label</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="5a6b2053-cc87-4ab5-abc4-70b60efa2996">
           <DataType>WChar</DataType>
           <DataSize>15</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="7e97a380-d13f-4e08-b40e-26e5431c12fd">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>season_label</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="12bbd59e-e02f-4ef5-b5b2-2bc1b9c756db">
       <ID>Era Label</ID>
       <Name>Era Label</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="277daa0b-81bd-4942-b16f-24c122fd6da2">
           <DataType>WChar</DataType>
           <DataSize>50</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="4624c7bb-f2e4-466a-97ab-4bf10bea5080">
             <TableID>dbo_dim_season</TableID>
             <ColumnID>era_label</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
   </Attributes>
   <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>

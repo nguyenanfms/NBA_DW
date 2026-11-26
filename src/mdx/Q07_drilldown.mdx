@@ -1,0 +1,16 @@
+-- Q07 (bước 2). Mở rộng từng phân khu để xem phân khu và các đội
+-- dẫn đầu về FG Accuracy trong Regular Season mùa 2022-23.
+-- Dùng sau Q07_division.mdx để quay thao tác drill-down.
+SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY Generate(
+    [Dim Team].[Team Geography].[Division].Members,
+    Union(
+      {[Dim Team].[Team Geography].CurrentMember},
+      Descendants([Dim Team].[Team Geography].CurrentMember,
+                  [Dim Team].[Team Geography].[Team Id])
+    )
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23],
+       [Dim Season].[Season Type].&[Regular Season]);

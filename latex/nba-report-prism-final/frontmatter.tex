@@ -1,0 +1,58 @@
+\input{metadata}
+\begin{titlepage}
+\thispagestyle{empty}
+\AddToHookNext{shipout/background}{\put(0,-\paperheight){\includegraphics[width=\paperwidth,height=\paperheight]{images/cover-frame.pdf}}}
+\centering
+{\fontsize{15bp}{33.84bp}\selectfont\bfseries
+ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN\\
+KHOA HỆ THỐNG THÔNG TIN\par}
+\vspace{15bp}
+\includegraphics[width=112bp,height=87bp]{images/uit-logo.jpg}\par
+\vspace{19bp}
+{\fontsize{18bp}{39bp}\selectfont\bfseries BÁO CÁO ĐỒ ÁN MÔN HỌC\\KHO DỮ LIỆU VÀ OLAP\par}
+\vspace{3bp}
+{\fontsize{14bp}{20bp}\selectfont\bfseries ĐỀ TÀI:\par}
+\vspace{9bp}
+\parbox{0.84\linewidth}{\centering\fontsize{17bp}{26bp}\selectfont\bfseries\color{coverred}\MakeUppercase{\ReportTitle}}\par
+\vspace{12bp}
+{\fontsize{13bp}{22.44bp}\selectfont
+\textbf{Giảng viên hướng dẫn:} \Supervisor\\
+\textbf{Lớp:} \CourseClass\par}
+\vspace{12bp}
+Nhóm sinh viên thực hiện:\par
+\begin{tabular}{ll}
+\textbf{1.} \StudentOne & MSSV: \StudentOneID\\
+\textbf{2.} \StudentTwo & MSSV: \StudentTwoID
+\end{tabular}
+\vfill
+{\fontsize{14bp}{20bp}\selectfont\bfseries TP. HỒ CHÍ MINH, NĂM \ReportYear\par}
+\vspace{4bp}
+\end{titlepage}
+\setcounter{page}{2}
+\chapter*{Nhận xét của giáo viên hướng dẫn}
+\vspace*{9bp}
+\begingroup\setlength{\parskip}{0pt}\setlength{\parindent}{0pt}
+\newcount\reviewline\reviewline=0
+\loop\noindent\makebox[\linewidth]{\dotfill}\par
+\advance\reviewline by1\ifnum\reviewline<20\repeat
+\endgroup
+\vspace{8bp}
+\begin{flushright}
+\textit{TP. HCM, ngày \ldots\ tháng \ldots\ năm \ReportYear}\\
+\textbf{Người nhận xét}\\
+\textit{(Ký tên và ghi rõ họ tên)}
+\end{flushright}
+\chapter*{Lời cảm ơn}
+Nhóm chúng em xin bày tỏ lòng biết ơn sâu sắc nhất đến toàn thể quý Thầy Cô của Trường
+Đại học Công nghệ Thông tin – Đại học Quốc gia TP.HCM, đặc biệt là các Thầy Cô thuộc
+khoa Hệ thống Thông tin. Nhờ sự chỉ dạy tận tâm của các Thầy Cô, nhóm chúng em đã có nền tảng kiến thức vững chắc để triển khai đề tài này.
+
+Chúng em xin gửi lời cảm ơn đặc biệt đến Cô Đỗ Thị Minh Phụng, người đã luôn đồng hành, hướng dẫn chúng em trong cả lý thuyết và thực hành môn Kho dữ liệu và OLAP. Sự chỉ bảo và hỗ trợ của Cô là vô cùng quý báu, giúp chúng em không chỉ nắm vững kiến thức mà còn
+phát triển kỹ năng thực hiện đồ án một cách hiệu quả. Nếu không có sự tận tình của Cô, chúng em e rằng đồ án của nhóm rất khó để hoàn thiện được. Một lần nữa, chúng em xin chân thành cảm ơn Cô.
+
+Trong quá trình thực hiện đồ án, chúng em đã cố gắng kết hợp những kiến thức đã được học với việc tự nghiên cứu và áp dụng những công cụ mới. Qua thời gian một học kỳ, nhóm chúng em đã không ngừng học hỏi và phát triển, tuy nhiên vẫn không tránh khỏi những thiếu sót. Vì vậy, chúng em rất mong nhận được những ý kiến đóng góp quý báu từ Cô để chúng em có thể hoàn thiện hơn, và là hành trang để nhóm chúng em thực hiện tiếp các đề tài khác trong tương lai. Cuối cùng, nhóm chúng em kính chúc Cô luôn dồi dào sức khỏe và giữ vững nhiệt huyết
+trong sự nghiệp giảng dạy, để tiếp tục truyền đạt những kiến thức quý giá cho các thế hệ sinh
+viên.
+
+\begin{flushright}Xin chân thành cảm ơn Cô!\end{flushright}

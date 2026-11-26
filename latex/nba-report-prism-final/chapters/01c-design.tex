@@ -1,0 +1,203 @@
+\section{Thiết kế kho dữ liệu}
+\subsection{Lược đồ kho dữ liệu (lược đồ hình sao)}
+Mô hình sử dụng fact\_team\_game làm bảng trung tâm cho thống kê cấp đội theo kiến trúc lược đồ hình sao [2]. Một dòng biểu diễn một đội trong một trận; game\_id cùng team\_id xác định hạt nghiệp vụ, còn fact\_id là khóa thay thế tự tăng. Mỗi trận nguồn được tách thành một dòng sân nhà và một dòng sân khách, nên 63.703 trận tương ứng 127.406 dòng Fact.
+
+Fact tham chiếu dim\_date, dim\_season, dim\_team và dim\_arena. dim\_team được sử dụng ở hai vai trò: đội đang xét và đối thủ. dim\_player nối với bảng liên kết player\_game; chiều cầu thủ không có khóa ngoại trực tiếp vào Fact.
+
+\reportfigure{schema.pdf}{Lược đồ hình sao của kho dữ liệu NBA\_DW.}
+
+Khóa game\_id được giữ trong Fact như một chiều thoái hóa (degenerate dimension) [2]. Bảng player\_game có khóa chính ghép (game\_id, player\_id), hai khóa ngoại đến danh mục cầu thủ và đội. Không có FK vật lý từ game\_id đến Fact vì game\_id không duy nhất tại bảng Fact. Khi liên hệ hai bảng cần xét đồng thời game\_id và team\_id.
+
+Khi nối Fact với player\_game, mỗi dòng đội lặp lại theo số cầu thủ của đội trong trận, nên cộng điểm sau phép nối sẽ ra số lớn hơn thực tế. Muốn lọc theo cầu thủ, cần xác định tập trận-đội trước hoặc dùng EXISTS. Điểm trong Fact là điểm của cả đội, không tách được thành điểm của từng cầu thủ.
+\subsubsection{Quy tắc khóa và độ đo}
+Khóa ngày có dạng YYYYMMDD. Mã đội, mùa giải và cầu thủ dùng khóa tự nhiên từ nguồn; arena\_key và fact\_id là khóa tự tăng. Theo DDL hiện tại có năm FK từ Fact và hai FK từ player\_game. arena\_key trong Fact cho phép NULL để biểu diễn trường hợp chưa tra được sân.
+
+pts, fgm, fga, fg3m, fg3a, reb, ast, tov là các thống kê cộng được theo đội và theo trận. game\_count luôn bằng 1, nên tổng cột này là số lượt đội thi đấu. Mỗi trận có hai lượt, vì vậy khi không lọc theo đội, số trận bằng số game\_id phân biệt, tức một nửa tổng game\_count.
+\reportneedspace{90bp}
+\[
+\text{Tỷ lệ thắng}=\frac{\sum \mathrm{is\_win}}{\sum \mathrm{game\_count}},\qquad
+\text{Tỷ lệ ném ba điểm}=\frac{\sum \mathrm{fg3m}}{\sum \mathrm{fg3a}}.
+\]
+Khi mẫu số bằng 0, truy vấn cần trả về giá trị rỗng. Tỷ lệ của cả giai đoạn được tính từ tổng tử số và tổng mẫu số; lấy trung bình cộng tỷ lệ của từng trận sẽ cho kết quả sai khi các trận có số lần ném khác nhau.
+\subsection{Mô tả chi tiết bảng}
+Cấu trúc các bảng dưới đây theo script tạo bảng trong tệp src/sql/create\_dw\_tables.sql. Cột ghi ``Cho phép NULL'' là thuộc tính có thể thiếu trong dữ liệu nguồn.
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Fact\_Team\_Game}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng fact\_team\_game.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG FACT\_TEAM\_GAME}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & fact\_\allowbreak id & BIGINT & Khóa chính & Mã định danh duy nhất dòng Fact tự tăng \\\hline
+2 & game\_\allowbreak id & NVARCHAR(30) & NOT NULL & Mã trận đấu, lặp ở hai dòng đội nhà và đội khách \\\hline
+3 & date\_\allowbreak key & INT & Khóa ngoại & Tham chiếu ngày thi đấu \\\hline
+4 & season\_\allowbreak id & INT & Khóa ngoại & Mã mùa giải gốc từ NBA làm khóa tự nhiên \\\hline
+5 & team\_\allowbreak id & BIGINT & Khóa ngoại & Mã đội đang được thống kê trong dòng Fact \\\hline
+6 & opponent\_\allowbreak id & BIGINT & Khóa ngoại & Mã đội bóng đối thủ, liên kết dim\_\allowbreak team \\\hline
+7 & arena\_\allowbreak key & INT & Khóa ngoại; có thể NULL & Tham chiếu sân tra theo đội chủ nhà \\\hline
+8 & is\_\allowbreak home & TINYINT & NOT NULL & 1 nếu thi đấu sân nhà, 0 nếu thi đấu sân khách \\\hline
+9 & is\_\allowbreak win & TINYINT & NOT NULL & 1 nếu giành chiến thắng, 0 nếu thất bại \\\hline
+10 & pts & FLOAT & NOT NULL & Tổng điểm số ghi được của đội bóng \\\hline
+11 & pts\_\allowbreak opponent & FLOAT & NOT NULL & Tổng số điểm đối thủ ghi được \\\hline
+12 & plus\_\allowbreak minus & INT & NOT NULL & Hiệu số điểm thắng bại trong trận \\\hline
+13 & fgm & FLOAT & Cho phép NULL & Số lần ném rổ thành công \\\hline
+14 & fga & FLOAT & Cho phép NULL & Số lần dứt điểm ném rổ tổng cộng \\\hline
+15 & fg3m & FLOAT & Cho phép NULL & Số quả ném ba điểm thành công \\\hline
+16 & fg3a & FLOAT & Cho phép NULL & Số lần thử sức ném ba điểm \\\hline
+17 & reb & FLOAT & Cho phép NULL & Tổng số lần bắt bóng bật bảng \\\hline
+18 & ast & FLOAT & Cho phép NULL & Tổng số pha kiến tạo ghi điểm \\\hline
+19 & tov & FLOAT & Cho phép NULL & Tổng số lần để mất bóng \\\hline
+20 & pts\_\allowbreak paint & FLOAT & Cho phép NULL & Điểm số ghi được trong khu vực cận rổ \\\hline
+21 & pts\_\allowbreak fast\_\allowbreak break & FLOAT & Cho phép NULL & Điểm số ghi được từ các pha phản công nhanh \\\hline
+22 & game\_\allowbreak count & TINYINT & NOT NULL & Hằng số 1, dùng đếm lượt đội thi đấu \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Dim\_Date}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng dim\_date.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG DIM\_DATE}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & date\_\allowbreak key & INT & Khóa chính & Khóa chính định dạng số năm-tháng-ngày \\\hline
+2 & full\_\allowbreak date & DATE & NOT NULL & Ngày đầy đủ định dạng chuẩn \\\hline
+3 & year\_\allowbreak number & SMALLINT & NOT NULL & Năm diễn ra trận đấu \\\hline
+4 & quarter\_\allowbreak number & TINYINT & NOT NULL & Quý trong năm từ 1 đến 4 \\\hline
+5 & month\_\allowbreak number & TINYINT & NOT NULL & Tháng trong năm từ 1 đến 12 \\\hline
+6 & month\_\allowbreak name & NVARCHAR(15) & NOT NULL & Tên tháng bằng tiếng Anh \\\hline
+7 & day\_\allowbreak of\_\allowbreak week\_\allowbreak name & NVARCHAR(15) & NOT NULL & Thứ trong tuần bằng tiếng Anh \\\hline
+8 & is\_\allowbreak weekend & BIT & NOT NULL & 1 nếu là ngày cuối tuần, 0 nếu là ngày trong tuần \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Dim\_Season}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng dim\_season.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG DIM\_SEASON}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & season\_\allowbreak id & INT & Khóa chính & Mã mùa giải gốc từ NBA làm khóa tự nhiên \\\hline
+2 & season\_\allowbreak display & NVARCHAR(15) & NOT NULL & Tên hiển thị thân thiện của mùa giải \\\hline
+3 & season\_\allowbreak type & NVARCHAR(30) & NOT NULL & Phân loại mùa giải chính thức hay loại trực tiếp \\\hline
+4 & era\_\allowbreak name & NVARCHAR(50) & NOT NULL & Kỷ nguyên lịch sử phát triển của bóng rổ \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Dim\_Team}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng dim\_team.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG DIM\_TEAM}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & team\_\allowbreak id & BIGINT & Khóa chính & Mã đội bóng, khóa tự nhiên từ danh mục nguồn \\\hline
+2 & full\_\allowbreak name & NVARCHAR(100) & NOT NULL & Tên đầy đủ của đội bóng \\\hline
+3 & abbreviation & NVARCHAR(10) & NOT NULL & Tên viết tắt ba ký tự chuẩn của đội bóng \\\hline
+4 & city & NVARCHAR(50) & NOT NULL & Thành phố đặt nhà thi đấu \\\hline
+5 & state & NVARCHAR(50) & NOT NULL & Bang nơi câu lạc bộ đóng quân \\\hline
+6 & conference & NVARCHAR(30) & NOT NULL & Liên đoàn miền Đông hoặc miền Tây \\\hline
+7 & division & NVARCHAR(30) & NOT NULL & Phân khu địa lý trực thuộc liên đoàn \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Dim\_Arena}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng dim\_arena.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG DIM\_ARENA}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & arena\_\allowbreak key & INT & Khóa chính & Khóa thay thế tự tăng cho từng sân đấu \\\hline
+2 & team\_\allowbreak id & BIGINT & Cho phép NULL & Mã đội dùng để Lookup sân; chưa có FK vật lý tại bảng này. \\\hline
+3 & arena\_\allowbreak name & NVARCHAR(100) & NOT NULL & Tên chính thức của nhà thi đấu \\\hline
+4 & arena\_\allowbreak capacity & INT & Cho phép NULL & Sức chứa khán giả tối đa theo thiết kế của sân \\\hline
+5 & city & NVARCHAR(50) & Cho phép NULL & Thành phố đặt nhà thi đấu \\\hline
+6 & owner & NVARCHAR(100) & Cho phép NULL & Chủ sở hữu hoặc tập đoàn quản lý đội bóng \\\hline
+7 & head\_\allowbreak coach & NVARCHAR(100) & Cho phép NULL & Huấn luyện viên trưởng đương nhiệm \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Dim\_Player}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng dim\_player.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG DIM\_PLAYER}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & player\_\allowbreak id & INT & Khóa chính & Mã cầu thủ, khóa tự nhiên từ danh mục nguồn \\\hline
+2 & full\_\allowbreak name & NVARCHAR(100) & NOT NULL & Họ và tên đầy đủ của cầu thủ \\\hline
+3 & is\_\allowbreak active & BIT & NOT NULL & 1 nếu còn thi đấu, 0 nếu đã giải nghệ \\\hline
+4 & position & NVARCHAR(30) & Cho phép NULL & Vị trí thi đấu sở trường của cầu thủ \\\hline
+5 & height & NVARCHAR(10) & Cho phép NULL & Chiều cao niêm yết theo hệ đo lường của Mỹ \\\hline
+6 & weight & FLOAT & Cho phép NULL & Cân nặng của cầu thủ tính theo pound \\\hline
+7 & country & NVARCHAR(50) & Cho phép NULL & Quốc tịch xuất thân của cầu thủ \\\hline
+8 & birthdate & DATE & Cho phép NULL & Ngày tháng năm sinh của cầu thủ \\\hline
+9 & draft\_\allowbreak round\_\allowbreak num & INT & Cho phép NULL & Vòng tuyển chọn tân binh \\\hline
+10 & draft\_\allowbreak overall\_\allowbreak pick & INT & Cho phép NULL & Thứ tự lựa chọn tổng quát trong kỳ tuyển chọn \\\hline
+11 & from\_\allowbreak year & SMALLINT & Cho phép NULL & Năm bắt đầu thi đấu chuyên nghiệp \\\hline
+12 & to\_\allowbreak year & SMALLINT & Cho phép NULL & Năm kết thúc sự nghiệp hoặc năm thi đấu gần nhất \\\hline
+\end{longtable}
+\endgroup
+
+\reportneedspace{110bp}
+\subsubsection{Bảng Player\_Game (bảng cầu nối)}
+
+\begingroup\small
+\begin{longtable}{|p{0.07\linewidth}|p{0.24\linewidth}|p{0.18\linewidth}|p{0.17\linewidth}|p{0.235\linewidth}|}
+\caption{Cấu trúc bảng player\_game.}\\\hline
+\multicolumn{5}{|p{\dimexpr0.895\linewidth+8\tabcolsep+4\arrayrulewidth\relax}|}{\reportcell{tabletitle}{BẢNG PLAYER\_GAME}}\\\hline
+\reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{STT} & \reportcell{tablehead}{Tên thuộc tính} & \reportcell{tablehead}{Kiểu dữ liệu} & \reportcell{tablehead}{Ràng buộc} & \reportcell{tablehead}{Mô tả thuộc tính}\\\hline
+\endhead
+1 & game\_\allowbreak id & NVARCHAR(30) & Khóa chính & Mã trận đấu liên kết với bảng Fact \\\hline
+2 & player\_\allowbreak id & INT & Khóa chính & Mã cầu thủ tham gia trận đấu liên kết bảng cầu thủ \\\hline
+3 & team\_\allowbreak id & BIGINT & Khóa ngoại & Mã câu lạc bộ mà cầu thủ khoác áo thi đấu trong trận \\\hline
+\end{longtable}
+\endgroup
+
+\subsection{Ánh xạ dữ liệu nguồn sang kho dữ liệu}
+
+\begingroup\small
+\begin{longtable}{|p{0.25\linewidth}|p{0.23\linewidth}|p{0.44\linewidth}|}
+\caption{Ánh xạ tổng quát giữa CSV và kho dữ liệu.}\\
+\hline \reportcell{tablehead}{Nguồn} & \reportcell{tablehead}{Đích} & \reportcell{tablehead}{Quy tắc}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Nguồn} & \reportcell{tablehead}{Đích} & \reportcell{tablehead}{Quy tắc}\\\hline
+\endhead
+teams\_\allowbreak merged & dim\_\allowbreak team & Chuyển chuỗi Unicode; cập nhật miền và phân khu theo team\_\allowbreak id. \\\hline
+teams\_\allowbreak merged & dim\_\allowbreak arena & Nạp thông tin sân theo đội; arena\_\allowbreak key tự tăng. \\\hline
+players\_\allowbreak merged & dim\_\allowbreak player & Chọn 12 thuộc tính có trong DDL; không nạp toàn bộ 23 cột CSV. \\\hline
+games\_\allowbreak merged & dim\_\allowbreak date & Lấy ngày khác nhau rồi tạo thuộc tính lịch. \\\hline
+games\_\allowbreak merged & dim\_\allowbreak season & Lấy cặp mã và loại mùa giải không trùng. \\\hline
+games\_\allowbreak merged & fact\_\allowbreak team\_\allowbreak game & Tách Home/Away; hợp nhất; tra cứu sân bằng đội nhà. \\\hline
+player\_\allowbreak game.csv & player\_\allowbreak game & Chuyển game\_\allowbreak id sang Unicode và nạp ba cột. \\\hline
+\end{longtable}
+\endgroup

@@ -1,0 +1,200 @@
+% Measured from the reference PDF: Letter, Times New Roman, 13 pt.
+\usepackage{lmodern}
+\usepackage{fontspec}
+\setmainfont{times.ttf}[Path=fonts/,BoldFont=timesbd.ttf,ItalicFont=timesi.ttf,BoldItalicFont=timesbi.ttf]
+\setsansfont{times.ttf}[Path=fonts/,BoldFont=timesbd.ttf,ItalicFont=timesi.ttf]
+% DejaVu Sans Mono (giấy phép tự do, có dấu tiếng Việt) cho code và tên cột.
+\setmonofont{DejaVuSansMono.ttf}[Path=fonts/,BoldFont=DejaVuSansMono-Bold.ttf,ItalicFont=DejaVuSansMono-Oblique.ttf,BoldItalicFont=DejaVuSansMono-BoldOblique.ttf,Scale=0.82]
+\usepackage[vietnamese]{babel}
+\usepackage[letterpaper,left=58.32bp,right=46bp,top=60bp,bottom=76bp,headheight=14bp,headsep=12.84bp,footskip=26bp]{geometry}
+\usepackage[table]{xcolor}% table: nạp colortbl để tô kín màu ô bảng
+\usepackage{graphicx,longtable,booktabs,array,hhline,amsmath,float,caption,listings,etoolbox}
+\usepackage[unicode,colorlinks=true,urlcolor=blue,linkcolor=black]{hyperref}
+\definecolor{coverred}{RGB}{192,0,0}
+\definecolor{captionink}{RGB}{68,84,106}
+\definecolor{tabletitle}{RGB}{198,224,180}
+\definecolor{tablehead}{RGB}{226,239,218}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{13bp}{19.5bp}\abovedisplayskip=6bp\belowdisplayskip=6bp}
+\renewcommand\small{\@setfontsize\small{12bp}{16bp}}
+\renewcommand\footnotesize{\@setfontsize\footnotesize{10bp}{13bp}}
+\normalsize
+\let\@afterindentfalse\@afterindenttrue\@afterindenttrue
+\setlength{\parindent}{36bp}
+\setlength{\parskip}{4bp}
+\setlength{\intextsep}{4bp}
+\setlength{\leftmargini}{36bp}
+\g@addto@macro\@listi{\setlength{\itemsep}{1.5bp}\setlength{\parsep}{0bp}\setlength{\topsep}{2bp}\setlength{\partopsep}{0bp}}
+\AtBeginEnvironment{itemize}{\renewcommand{\labelitemi}{-}\setlength{\labelsep}{12bp}}
+\AtBeginEnvironment{enumerate}{\setlength{\labelsep}{8bp}}
+\setlength{\emergencystretch}{3em}
+\setlength{\tabcolsep}{5bp}
+\setlength{\arrayrulewidth}{0.75bp}
+\arrayrulecolor{black}
+\renewcommand{\arraystretch}{1.16}
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+\def\@makechapterhead#1{\vspace*{-28.6bp}{\parindent\z@\raggedright
+ \fontsize{14bp}{20bp}\selectfont\bfseries\thechapter.\quad\MakeUppercase{#1}\par}\nobreak\vskip-1bp}
+\def\@makeschapterhead#1{\vspace*{-28.6bp}{\parindent\z@\centering
+ \fontsize{14bp}{20bp}\selectfont\bfseries\MakeUppercase{#1}\par}\nobreak\vskip0bp}
+\renewcommand\section{\@startsection{section}{1}{\z@}{6bp}{0.01bp}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{8bp}{0.01bp}{\normalfont\normalsize\bfseries}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{8bp}{6bp}{\normalfont\normalsize\bfseries}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\quad}
+\def\ps@reportstyle{%
+ \def\@oddhead{\fontsize{12bp}{14bp}\selectfont IS217 -- Kho dữ liệu và OLAP\hfil}%
+ \let\@evenhead\@oddhead
+ \def\@oddfoot{\vbox{\hrule height0.3bp\vskip18.63bp\hbox to\textwidth{\hfil\fontsize{12bp}{14bp}\selectfont Trang \thepage\hfil}}}%
+ \let\@evenfoot\@oddfoot}
+\let\ps@plain\ps@reportstyle
+\pagestyle{reportstyle}
+\renewcommand\@dotsep{1.5}
+\def\toc@boldline#1#2#3#4#5{%
+ \begingroup
+ \let\orig@numberline\numberline
+ \def\numberline##1{\orig@numberline{##1.}}%
+ \@dottedtocline{#1}{#2}{#3}{\bfseries #4}{\normalfont #5}%
+ \endgroup}
+\renewcommand\l@chapter[2]{\addpenalty{-\@highpenalty}\vskip6bp
+ \toc@boldline{0}{0em}{1.8em}{#1}{#2}}
+\renewcommand\l@section[2]{\vskip2bp\toc@boldline{1}{0em}{2.6em}{#1}{#2}}
+\renewcommand\l@subsection[2]{\vskip1bp\toc@boldline{2}{0.8em}{3.6em}{#1}{#2}}
+\renewcommand\l@subsubsection[2]{\vskip1bp\toc@boldline{3}{1.6em}{4.8em}{#1}{#2}}
+\renewcommand*\l@figure[2]{%
+ \begingroup
+ \let\orig@numberline\numberline
+ \def\numberline##1{\orig@numberline{Hình ##1.}}%
+ \@dottedtocline{1}{0em}{5.6em}{#1}{#2}%
+ \endgroup}
+\renewcommand*\l@table[2]{%
+ \begingroup
+ \let\orig@numberline\numberline
+ \def\numberline##1{\orig@numberline{Bảng ##1.}}%
+ \@dottedtocline{1}{0em}{5.6em}{#1}{#2}%
+ \endgroup}
+\def\CT@@do@color{%
+ \global\let\CT@do@color\relax
+ \@tempdima\wd\z@
+ \advance\@tempdima\@tempdimb
+ \advance\@tempdima\@tempdimc
+ \kern-\@tempdimb
+ \leaders\vrule\hskip\@tempdima\@plus 1fill
+ \kern-\@tempdimc
+ \hskip-\wd\z@ \@plus -1fill
+ \kern-\@tempdimb
+ \kern-\arrayrulewidth
+ {\CT@arc@\vrule\@width\arrayrulewidth}%
+ \kern\@tempdimb}
+\makeatother
+\addto\captionsvietnamese{%
+ \renewcommand{\contentsname}{MỤC LỤC}%
+ \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+ \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}}
+\DeclareCaptionFont{referencecaption}{\fontsize{12bp}{16bp}\selectfont\itshape\color{captionink}}
+\captionsetup{font=referencecaption,labelfont=it,labelsep=period,justification=centering,aboveskip=4bp,belowskip=-4bp}
+\renewcommand\thefigure{\thechapter.\arabic{figure}}
+\renewcommand\thetable{\thechapter.\arabic{table}}
+% ---- Code: tô màu kiểu IDE (SSMS / VS Code Light) ----
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{214,214,214}
+\definecolor{codenum}{RGB}{150,150,150}
+\definecolor{codekw}{RGB}{0,0,255}
+\definecolor{codefn}{RGB}{175,0,219}
+\definecolor{codestr}{RGB}{163,21,21}
+\definecolor{codecmt}{RGB}{0,128,0}
+\definecolor{codeid}{RGB}{38,127,153}
+\lstdefinelanguage{TSQL}{
+ sensitive=false,
+ morekeywords={SELECT,FROM,WHERE,AND,OR,NOT,IN,IS,NULL,AS,ON,JOIN,LEFT,RIGHT,INNER,OUTER,UNION,ALL,
+  GROUP,BY,ORDER,HAVING,TOP,DISTINCT,CASE,WHEN,THEN,ELSE,END,IF,EXISTS,BEGIN,USE,GO,CREATE,DROP,ALTER,
+  TABLE,DATABASE,PRIMARY,KEY,FOREIGN,REFERENCES,CONSTRAINT,IDENTITY,DEFAULT,INDEX,NONCLUSTERED,CLUSTERED,
+  UPDATE,SET,INSERT,INTO,VALUES,DELETE,PRINT,DESC,ASC,
+  INT,BIGINT,SMALLINT,TINYINT,BIT,FLOAT,DATE,NVARCHAR,VARCHAR,DECIMAL},
+ morekeywords=[2]{COUNT,COUNT_BIG,SUM,AVG,MIN,MAX,ABS,CAST,CONVERT,RIGHT,LEFT,YEAR,MONTH,DAY,OBJECT_ID,ROUND},
+ morecomment=[l]{--},morecomment=[s]{/*}{*/},
+ morestring=[b]',
+}
+\lstdefinelanguage{MDX}{
+ sensitive=false,
+ morekeywords={SELECT,FROM,WHERE,ON,COLUMNS,ROWS,NON,EMPTY,WITH,MEMBER,SET,AS,AND,OR,NOT,IS,NULL,
+  CASE,WHEN,THEN,ELSE,END,FORMAT_STRING,BDESC,BASC,DESC,ASC,DIMENSION,PROPERTIES},
+ morekeywords=[2]{TopCount,BottomCount,CrossJoin,NonEmpty,Filter,Order,Generate,Head,Tail,Sum,Count,Avg,
+  Max,Min,Members,Children,CurrentMember,Descendants,Except,Distinct,Aggregate,IIF,Hierarchize,
+  DrilldownLevel,Item,Name,MemberValue,Rank,Union,Intersect,Exists,Parent,Level,Divide,IsEmpty,
+  StrToMember,StrToSet,Extract,Ancestor,Lag,Lead,Range,Existing},
+ morecomment=[l]{//},morecomment=[l]{--},morecomment=[s]{/*}{*/},
+ morestring=[b]",
+ moredelim=[s][\color{codeid}]{[}{]},
+}
+\lstdefinelanguage{DAX}{
+ sensitive=false,
+ morekeywords={VAR,RETURN,TRUE,FALSE},
+ morekeywords=[2]{CALCULATE,MAX,MIN,SUM,AVERAGE,COUNT,COUNTROWS,DIVIDE,FILTER,ALL,IF,SELECTEDVALUE},
+ morecomment=[l]{//},
+ morestring=[b]",
+ morestring=[b]',
+ moredelim=[s][\color{codeid}]{[}{]},
+}
+\lstdefinelanguage{SSISExpr}{
+ morekeywords={DT_I4,DT_I8,DT_DBDATE,DT_WSTR,DT_STR,DT_BOOL},
+ morekeywords=[2]{YEAR,MONTH,DAY,SUBSTRING,TOKEN,DATEPART,REPLACE,TRIM,LEN},
+ morestring=[b]",
+}
+\lstset{basicstyle=\ttfamily\fontsize{9.5bp}{13bp}\selectfont,
+ keywordstyle=\color{codekw},keywordstyle=[2]\color{codefn},
+ stringstyle=\color{codestr},commentstyle=\color{codecmt},
+ backgroundcolor=\color{codebg},frame=single,rulecolor=\color{codeframe},framerule=0.6pt,
+ framesep=5pt,xleftmargin=2.6em,framexleftmargin=2.2em,xrightmargin=0.3em,
+ numbers=left,numberstyle=\ttfamily\fontsize{8bp}{13bp}\selectfont\color{codenum},numbersep=9pt,
+ breaklines=true,breakatwhitespace=false,postbreak=\mbox{\textcolor{codenum}{$\hookrightarrow$}\space},columns=flexible,keepspaces=true,showstringspaces=false,
+ tabsize=4,aboveskip=4pt,belowskip=5pt}
+\DeclareRobustCommand{\code}[1]{\texttt{\detokenize{#1}}}
+% Ảnh chụp màn hình: giới hạn 30% chiều cao trang để hai bước vừa cùng trang.
+\newcommand{\reportfigure}[2]{%
+ \begin{figure}[H]\centering
+ \includegraphics[width=0.96\linewidth,height=0.30\textheight,keepaspectratio]{images/#1}
+ \caption{#2}\end{figure}}
+% Ảnh ô code notebook (code + output + biểu đồ) ở chương 5: cân bằng độ rõ và mật độ trang.
+\newcommand{\cellfigure}[2]{%
+ \begin{figure}[H]\centering
+ \includegraphics[width=0.96\linewidth,height=0.48\textheight,keepaspectratio]{images/#1}
+ \caption{#2}\end{figure}}
+% Ảnh kết quả dashboard / báo biểu xuất PDF ở chương 4: hiển thị lớn để đọc rõ số liệu.
+\newcommand{\dashboardfigure}[2]{%
+ \begin{figure}[H]\centering
+ \includegraphics[width=0.98\linewidth,height=0.44\textheight,keepaspectratio]{images/#1}
+ \caption{#2}\end{figure}}
+% Ô tiêu đề bảng: tô kín cả ô (cần colortbl), chữ đậm căn giữa.
+\newcommand{\reportcell}[2]{\cellcolor{#1}\centering\arraybackslash\bfseries #2}
+
+% Sang trang mới nếu phần còn lại của trang thấp hơn #1 (dùng trước khối code, bảng).
+\newcommand{\reportneedspace}[1]{\par\ifdim\pagegoal=\maxdimen\else\ifdim\pagetotal=0pt\else\ifdim\dimexpr\pagegoal-\pagetotal\relax<#1\relax\clearpage\fi\fi\fi}
+
+% Keep a screenshot, its caption and its explanation together.
+\newcommand{\ssisfigure}[3]{%
+ \begin{figure}[H]\centering
+ \includegraphics[width=0.96\linewidth,height=0.46\textheight,keepaspectratio]{images/#1}
+ \caption{#2}
+ \begin{minipage}{\linewidth}\normalsize
+ \setlength{\parindent}{36bp}\setlength{\parskip}{5bp}
+ \noindent#3\par
+ \end{minipage}
+ \end{figure}}
+
+% Đánh dấu nội dung còn thiếu; tìm \canbosung để rà trước khi nộp.
+\newcommand{\canbosung}[1]{\textcolor{red}{\textbf{[Cần bổ sung:]} #1}}
+
+% Cho phép ngắt dòng URL dài.
+\makeatletter\g@addto@macro\UrlBreaks{\do\/\do\-\do\_\do\.\do\a\do\e\do\i\do\o\do\s\do\t}\makeatother
+\Urlmuskip=0mu plus 1mu
+
+% Tự động hiện khung giữ chỗ nếu ảnh chưa được upload (an toàn cho cả local và Prism).
+\let\origincludegraphics\includegraphics
+\renewcommand{\includegraphics}[2][]{%
+ \IfFileExists{#2}{%
+  \origincludegraphics[#1]{#2}%
+ }{%
+  \fcolorbox{gray!50}{gray!8}{\parbox[c][3.8cm][c]{0.88\linewidth}{\centering\small\color{gray!80!black}\textbf{[Ảnh đã có sẵn trên bản máy]}\\[4pt]\texttt{\detokenize{#2}}}}%
+ }%
+}

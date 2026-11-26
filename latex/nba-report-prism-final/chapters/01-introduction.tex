@@ -1,0 +1,32 @@
+\chapter{GIỚI THIỆU}
+\section{Lý do chọn đề tài}
+NBA là một giải bóng rổ có hệ thống dữ liệu phong phú, bao gồm kết quả trận đấu, thống kê thi đấu của các đội và thông tin cầu thủ. Những dữ liệu này được lưu trữ trong nhiều tệp khác nhau với cấu trúc và mức độ chi tiết không đồng nhất. Vì vậy, việc tích hợp và tổng hợp dữ liệu trực tiếp có thể dẫn đến tình trạng trùng lặp bản ghi hoặc sai lệch kết quả thống kê nếu không được tổ chức hợp lý.
+
+Bên cạnh đó, việc đánh giá hiệu suất thi đấu đòi hỏi khả năng phân tích theo nhiều chiều như thời gian, mùa giải, đội bóng và khu vực. Các nhu cầu như so sánh tỷ lệ thắng, hiệu suất ghi điểm hay kết quả thi đấu giữa các mùa giải đặt ra yêu cầu xây dựng một hệ thống dữ liệu có khả năng lưu trữ tập trung và hỗ trợ tổng hợp linh hoạt.
+
+Xuất phát từ những vấn đề trên, nhóm lựa chọn đề tài “Xây dựng kho dữ liệu và hệ thống phân tích đa chiều (OLAP) đánh giá hiệu suất thi đấu giải bóng rổ NBA” nhằm vận dụng kiến thức môn học vào một bài toán thực tế. Nhóm tiến hành tiền xử lý dữ liệu, thiết kế kho dữ liệu theo mô hình lược đồ hình sao, xây dựng quy trình ETL bằng SSIS, phát triển Cube bằng SSAS và khai thác dữ liệu thông qua MDX, Excel PivotTable, Power BI và Google Data Studio (Looker Studio).
+
+Thông qua đề tài, nhóm mong muốn xây dựng được nền tảng hỗ trợ phân tích và đánh giá kết quả thi đấu NBA theo nhiều góc độ, đồng thời củng cố kiến thức và nâng cao kỹ năng thực hành trong lĩnh vực kho dữ liệu và phân tích dữ liệu.
+
+\input{chapters/01b-dataset}
+\input{chapters/01c-design}
+
+\section{Các câu truy vấn phân tích (OLAP)}
+Danh sách 15 câu truy vấn phân tích đa chiều dưới đây được thực hiện ở Chương 3 bằng ba cách: thao tác trên Cube, Excel PivotTable và MDX:
+\begin{enumerate}
+\item Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?
+\item Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?
+\item Ở miền Tây mùa 2022--23, số lượt đội--trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?
+\item Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội--trận cao nhất?
+\item Số quả ném ba điểm thành công trung bình trên các lượt đội--trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?
+\item Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội--trận?
+\item Trong Regular Season mùa 2022--23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?
+\item Ở các trận thuộc năm lịch 2018--2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?
+\item Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?
+\item Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội--trận khi gặp Celtics?
+\item Trong các năm lịch 2015--2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội--trận sân nhà?
+\item Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?
+\item Trong mùa 2022--23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội--trận cao nhất?
+\item Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội--trận có cầu thủ quốc tế ra sân là bao nhiêu?
+\item Trong từng năm lịch 2018--2023, kết quả đối đầu khác miền theo hai hướng Đông--Tây và Tây--Đông khác nhau thế nào?
+\end{enumerate}

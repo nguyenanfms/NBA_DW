@@ -1,0 +1,10 @@
+\chapter{MÃ SQL TRIỂN KHAI VÀ KIỂM TRA}
+\section{Khởi tạo cấu trúc kho}
+Script tạo lại bảng được đưa vào phụ lục để nhóm đối chiếu cấu trúc đích. Khi chạy script, các bảng hiện có bị xóa và tạo mới. Bản SQL đi kèm giữ nguyên mã nguồn; bản hiển thị dưới đây lược bỏ chú thích và thông báo PRINT để trình bày gọn.
+\lstinputlisting[language=TSQL]{sql/listing_create_dw_tables.sql}
+\section{Cập nhật phân loại đội}
+Script còn có phần cập nhật season\_display. Trong thứ tự chạy package hiện tại, tác vụ này đứng trước khi nạp DimSeason; vì vậy chỉ phần cập nhật đội được ghi nhận là có tác dụng trong lần chạy toàn bộ.
+\lstinputlisting[language=TSQL]{sql/listing_update_conference_divison_forteamsdim.sql}
+\section{Bộ truy vấn kiểm tra sau nạp}
+Các câu lệnh dưới đây dùng để đếm số dòng, lấy mẫu, kiểm tra hạt dữ liệu, khóa tham chiếu và các thuộc tính đã biến đổi.
+\lstinputlisting[language=TSQL]{sql/listing_check_dw_data.sql}

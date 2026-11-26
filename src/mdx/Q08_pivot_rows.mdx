@@ -1,0 +1,10 @@
+-- Q08 (bước 1). Số lần mất bóng trung bình theo mùa, tách trận
+-- thắng và trận thua; đặt Is Win trên hàng để làm trạng thái ban đầu.
+SELECT
+  {[Measures].[Avg Turnovers]} ON COLUMNS,
+  NON EMPTY CrossJoin([Dim Season].[Season Label].[Season Label].Members,
+    {[Fact Team Game].[Is Win].&[0], [Fact Team Game].[Is Win].&[1]}) ON ROWS
+FROM (
+  SELECT {[Dim Date].[Year Number].&[2018]:[Dim Date].[Year Number].&[2023]} ON COLUMNS
+  FROM [NBA DW]
+);

@@ -1,6 +1,10 @@
 # Hướng dẫn thực hiện thủ công 15 câu OLAP bằng SSAS và Excel PivotTable
 
-Tài liệu bám theo `08_olap_queries.md` và cấu trúc project `nba_datawarehouse_ssas` hiện tại. Sau phần chuẩn bị, mỗi câu được thực hiện bằng chọn trường, kéo thả, lọc và sắp xếp. SQL và MDX trong phần chuẩn bị chỉ dùng để định nghĩa mô hình/chỉ số một lần trong giao diện thiết kế; không phải 15 câu truy vấn cần chạy.
+**Dành cho quay video và cắt ảnh báo cáo:** dùng `12_video_manual_excel_mdx.html` hoặc `12_video_manual_excel_mdx.md`. Tài liệu 12 ghi riêng từng block kéo vào Browser/Excel, đủ 10 câu chính, MDX, cảnh trước/sau và bảng đối chiếu; không yêu cầu làm lại phần chuẩn bị mô hình bên dưới.
+
+Tài liệu bám theo `08_olap_queries.md` và cấu trúc project `nba_datawarehouse_ssas` hiện tại. Sau phần chuẩn bị, mỗi câu được thực hiện bằng chọn trường, kéo thả, lọc và sắp xếp. Bản điều chỉnh ngày 24/10/2026 giữ nguyên kho và SSIS; dùng các measures/attributes đã có trong project. Bộ truy vấn chính là MDX trong `src/mdx/Q01.mdx`–`Q15.mdx`, được trình bày trong tài liệu 08. SQL tại `src/sql/olap_queries.sql` chỉ dùng đối chiếu kho quan hệ.
+
+SQL và MDX trong phần chuẩn bị chỉ dùng để định nghĩa mô hình/chỉ số một lần trong giao diện thiết kế; không phải 15 câu truy vấn cần chạy.
 
 **Trạng thái cập nhật ngày 15/10/2026:** các bổ sung ở mục 2.2–2.5 đã được áp dụng vào project hiện tại; không cần thêm lại. Bản build gần nhất thành công với 0 lỗi, 10 cảnh báo thiết kế. Nguồn `NBA_DW` đã truy cập được và đã đối chiếu một số truy vấn với cube đang chạy. Sau các thay đổi hierarchy/Attribute Relationships mới nhất, cần Deploy và Process lại để server nhận đúng cấu hình trong project. Tên menu có thể khác nhẹ giữa các phiên bản Visual Studio/Excel.
 
@@ -192,7 +196,7 @@ Nếu kết nối từ Excel Windows:
 
 ## 4. Thực hiện đủ 15 câu
 
-### Câu 1 — Top 5 đội miền Tây có tỷ lệ thắng cao nhất trong năm lịch 2022
+### Câu 1 — Trong các đội miền Tây thi đấu Regular Season năm lịch 2022, 5 đội nào có tỷ lệ thắng cao nhất?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -209,7 +213,7 @@ Nếu kết nối từ Excel Windows:
 
 **Kiểm tra:** đây là các trận diễn ra trong năm 2022, có thể thuộc hai mùa thi đấu; không thay bằng mùa `2022-23`. Mỗi đội: `Is Win / Fact Team Game Count = Win Rate`.
 
-### Câu 2 — Điểm và hiệu số trung bình của ba phân khu trong tháng 1–3/2023
+### Câu 2 — Trong các tháng 1, 2 và 3 năm 2023, ba phân khu Pacific, Atlantic và Southeast có điểm trung bình và hiệu số điểm trung bình ra sao?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -226,22 +230,22 @@ Nếu kết nối từ Excel Windows:
 
 **Kiểm tra:** có tối đa 9 tổ hợp phân khu–tháng có dữ liệu. Không chia đều trung bình của các đội để thay cho trung bình trên các dòng Fact.
 
-### Câu 3 — Tỷ lệ thắng sân nhà/sân khách theo miền trong mùa 2022-23
+### Câu 3 — Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
-| Rows | `Team.Conference` | Eastern Conference, Western Conference |
-| Columns | `Fact.Is Home` | 0 và 1 |
+| Rows | `Team.Conference`, `Team.Division`, `Team.State` | Chọn Western Conference; mở Conference → Division → State |
+| Columns | Để trống | Hai chỉ số ở Values |
 | Values | `Fact Team Game Count`, `Win Rate` | Số lượt đội và tỷ lệ thắng |
 | Filters | `Season.Season Label` | 2022-23 |
 
-`0 = Away`, `1 = Home`. Có thể ghi chú nhãn ngay phía trên bảng. Giữ Season Type ở All vì câu SQL gốc không lọc riêng Regular Season.
+Giữ Season Type ở All vì câu MDX không lọc riêng Regular Season. Quay cấp Conference, mở xuống Division rồi State.
 
-**SSAS:** thêm Conference, thuộc tính `Fact.Is Home` và hai measures; lọc Season Label = 2022-23. Không kéo measure `Is Home` để thay cho thuộc tính phân nhóm.
+**SSAS:** kéo `Dim Team → Conference`, `Measures → Fact Team Game Count` và `Measures → Win Rate` vào Data; lọc Conference = Western Conference và Season Label = 2022-23. Quay cấp Conference, thêm `Dim Team → Division`, rồi thêm `Dim Team → State` để thể hiện hai lần drill-down.
 
-**Kiểm tra:** tối đa bốn tổ hợp miền–địa điểm. Tổng/Grand Total của tỷ lệ được tính lại từ tổng thắng/tổng lượt đội.
+**Kiểm tra:** mỗi Conference đi kèm các Division có dữ liệu, mỗi Division đi kèm State. Tỷ lệ cấp cha được tính lại từ tổng thắng/tổng lượt đội, không lấy trung bình tỷ lệ của cấp con.
 
-### Câu 4 — Top 10 đội có kiến tạo trung bình cao nhất ở Playoffs
+### Câu 4 — Trong Playoffs, 10 đội nào có số kiến tạo trung bình mỗi lượt đội–trận cao nhất?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -254,22 +258,22 @@ Trên Full Name → Top 10 Items by `Avg Assists`; sort giảm dần theo measur
 
 **SSAS:** thêm Full Name và các measures, lọc Playoffs; thực hiện Top 10/sort tại Excel nếu cần.
 
-### Câu 5 — Ném 3 điểm qua bốn kỷ nguyên
+### Câu 5 — Số quả ném ba điểm thành công trung bình trên các lượt đội–trận có dữ liệu thay đổi thế nào qua bốn kỷ nguyên NBA?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
 | Rows | `Season.Era Label` | Bốn nhãn tạo ở mục 2.2 |
 | Columns | Để trống | — |
-| Values | `Unique Games`, `Avg 3PM`, `Avg 3PA`, `3P Accuracy` | Như SQL minh họa gốc |
+| Values | `Unique Games`, `Fact Team Game Count`, `Fg3m Valid Count`, `Avg 3PM` | Số trận; tổng lượt đội-trận; số lượt có dữ liệu 3PM; trung bình số quả ném 3 thành công |
 | Filters | Không thêm | Tất cả dữ liệu |
 
-Sort `Avg 3PM` giảm dần. Nếu cần đúng chỉ tiêu “tỷ lệ thử ném 3” trong phần mô tả nghiệp vụ, thêm `3P Attempt Share`: SQL gốc chỉ hiển thị độ chính xác ném 3, hai chỉ tiêu này khác nhau.
+Sort `Avg 3PM` giảm dần. Không đưa `3P Accuracy` vào câu 5 vì dữ liệu `fg3m` và `fg3a` của Early Pioneer Era thiếu ở các lượt đội-trận khác nhau.
 
-**SSAS:** thêm Era Label và các measures. Không dùng Era Name cũ khi chưa sửa cách ETL phân loại năm.
+**SSAS:** thêm Era Label và các measures. Dùng Era Label đã có để thống nhất biểu thức phân loại; không cần sửa ETL.
 
-**Kiểm tra:** Avg 3PM/Avg 3PA là trung bình **mỗi đội mỗi trận**, theo AVG trong SQL gốc. Unique Games là số trận không trùng. Muốn trung bình tổng hai đội mỗi trận phải tạo chỉ tiêu khác.
+**Kiểm tra:** Avg 3PM là trung bình trên các lượt đội-trận có giá trị `fg3m`; Unique Games là số trận không trùng. Muốn trung bình tổng hai đội mỗi trận phải tạo chỉ tiêu khác.
 
-### Câu 6 — Điểm cận rổ của năm đội trong năm 2023
+### Câu 6 — Trong năm lịch 2023, Lakers, Warriors, Celtics, Heat và Nuggets ghi trung bình bao nhiêu điểm cận rổ mỗi lượt đội–trận?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -284,7 +288,7 @@ Trong dropdown Full Name chọn đúng: `Los Angeles Lakers`, `Golden State Warr
 
 **Kiểm tra:** dùng năm lịch 2023. Nếu dữ liệu cận rổ rỗng, kiểm tra `Paint Valid Count`; không tự diễn giải giá trị thiếu thành đội không ghi điểm cận rổ.
 
-### Câu 7 — Top 3 đội FG% cao nhất của từng phân khu mùa Regular Season 2022-23
+### Câu 7 — Trong Regular Season mùa 2022–23, ba đội nào có độ chính xác ném rổ cao nhất ở mỗi phân khu?
 
 **Cách thủ công chắc chắn:** tạo một Pivot cho từng phân khu. Không dùng một Top 3 toàn giải rồi xem đó là Top 3 mỗi phân khu.
 
@@ -295,17 +299,14 @@ Trong dropdown Full Name chọn đúng: `Los Angeles Lakers`, `Golden State Warr
 | Values | `FG Accuracy`, `Is Win` | FG%, số trận thắng |
 | Filters | `Team.Division`, `Season.Season Label`, `Season.Season Type` | Một phân khu; 2022-23; Regular Season |
 
-1. Chọn phân khu đầu tiên, ví dụ Atlantic.
-2. Sort FG Accuracy giảm dần; ghi nhận ba **mức FG% phân biệt** cao nhất nếu cần khớp `DENSE_RANK` trong SQL.
-3. Dùng Value Filter `FG Accuracy >= ngưỡng mức thứ ba` để giữ cả các đội đồng hạng. Có thể chọn thủ công các đội ở ba mức đó khi dropdown không có toán tử phù hợp.
-4. Nếu chỉ cần đúng ba đội và không có đồng hạng, Top 3 Items by FG Accuracy cho cùng kết quả.
-5. Copy Pivot năm lần, đổi Division lần lượt: Central, Southeast, Northwest, Pacific, Southwest. Đặt cả sáu bảng trong sheet Q07 hoặc các sheet Q07_Atlantic, ...
+1. Chọn Division đầu tiên, ví dụ Atlantic.
+2. Trên Full Name, chọn Top 3 Items by FG Accuracy; sort giảm dần.
+3. Copy Pivot cho năm Division còn lại: Central, Southeast, Northwest, Pacific, Southwest.
+4. Đối chiếu với `src/mdx/Q07.mdx`: GENERATE duyệt Division và TOPCOUNT lấy tối đa ba đội mỗi Division. Khi đồng điểm ở ngưỡng, tập đội có thể khác giữa Excel và MDX; so giá trị đầy đủ và không diễn giải là giữ hết đồng hạng.
 
-**SSAS:** làm lần lượt mỗi Division, hiển thị Full Name, FG Accuracy, Is Win rồi lọc/sắp xếp qua Excel. Nếu muốn minh họa drill-down chung, thêm Division trước Full Name vào Rows của một Pivot phụ và mở rộng từng phân khu.
+**Minh chứng drill-down:** chạy `Q07_division.mdx` rồi `Q07_drilldown.mdx` trước khi chạy bản Top 3. Hoặc chụp Pivot phụ Division → Full Name trước và sau khi mở rộng, không lọc Top N ở hai ảnh này.
 
-**Kiểm tra:** SQL dùng `DENSE_RANK <= 3`, nên có thể nhiều hơn ba đội khi đồng hạng; đừng loại đội cùng mức FG% chỉ để đủ 18 dòng. Xét giá trị đầy đủ trước khi làm tròn hiển thị.
-
-### Câu 8 — Mất bóng trong trận thắng so với trận thua, năm lịch 2018–2023
+### Câu 8 — Ở các trận thuộc năm lịch 2018–2023, số lần mất bóng trung bình trong trận thắng và trận thua khác nhau thế nào theo mùa?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -318,30 +319,26 @@ Sort Season Label giảm dần. Bên cạnh Pivot, nếu cột B là thua và c�
 
 **SSAS:** thêm Season Label, thuộc tính Fact.Is Win và Avg Turnovers; lọc sáu năm lịch. Chuyển Is Win sang Columns ở Excel để minh họa thao tác Pivot.
 
-**Kiểm tra:** theo SQL gốc, khoảng thời gian là năm lịch rồi mới nhóm theo mùa. Vì vậy có thể xuất hiện mùa 2017-18 với dữ liệu chỉ từ 01/01/2018, hoặc mùa cuối chưa đủ trận. Nếu muốn so sánh các mùa trọn vẹn thì đó là điều chỉnh yêu cầu.
+**Kiểm tra:** theo MDX hiện tại, khoảng thời gian là năm lịch rồi mới nhóm theo mùa. Vì vậy có thể xuất hiện mùa 2017-18 với dữ liệu chỉ từ 01/01/2018, hoặc mùa cuối chưa đủ trận. Nếu muốn so sánh các mùa trọn vẹn thì đó là điều chỉnh yêu cầu.
 
-### Câu 9 — Top 10 trận có tổng điểm hai đội cao nhất
+### Câu 9 — Mười trận có tổng điểm hai đội cao nhất là những trận nào và diễn ra ngày nào?
 
-**Xếp hạng trước theo Game Id, sau đó bổ sung mô tả trận.**
+Câu này bỏ thông tin sân để không phụ thuộc việc gán sân lịch sử trong ETL đã chốt.
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
 | Rows | `Fact.Game Id` | Một dòng/trận |
 | Columns | Để trống | — |
-| Values | `Pts`, `Fact Team Game Count` | Tổng điểm hai đội, số dòng Fact |
+| Values | `Pts`, `Fact Team Game Count` | Tổng điểm hai đội; số dòng Fact |
 | Filters | Không thêm | Toàn bộ dữ liệu |
 
-1. Trên Game Id → Top 10 Items by `Pts`; sort Pts giảm dần.
-2. Mỗi trận phải có `Fact Team Game Count = 2` trước khi diễn giải Pts là tổng hai đội. Nếu khác 2, kiểm tra dữ liệu thiếu/trùng.
-3. Thêm `Date.Full Date`, `Arena.Arena Name`, `Arena.City` vào Rows dưới Game Id. Dùng Tabular Form để đọc nhãn.
-4. Tắt **Show items with no data**. Kiểm tra tổng điểm từng Game Id vẫn giữ nguyên và mỗi trận chỉ có một ngày/sân.
-5. Nếu hai dòng Fact của cùng trận mang hai arena khác nhau, bảng sẽ tách thành hai nhánh: dùng tổng ở cấp Game Id để xếp hạng, kiểm tra lại gán sân trong ETL trước khi ghi một arena đại diện. Không xếp hạng theo điểm từng nhánh arena.
+1. Chạy MDX `src/mdx/Q09.mdx` để xác định tập trận đủ hai dòng, hai đội, một ngày và đúng một đội nhà. Giữ bước kiểm tra này trước Top 10; số dòng bằng 2 riêng lẻ chưa chứng minh đủ các điều kiện.
+2. Chọn tập Game Id hợp lệ trong Pivot, rồi Top 10 Items by Pts, sort giảm dần. Khi đồng điểm ở ngưỡng, TOPCOUNT giữ tối đa 10 trận; đối chiếu giá trị đầy đủ và tập trận thực tế.
+3. Thêm `Date.Full Date` dưới Game Id; tổng Pts của từng trận phải giữ nguyên. Không thêm Arena vào bảng này.
 
-**SSAS:** thêm Game Id, Pts, Fact Team Game Count trước; lọc Top 10 tại Excel rồi thêm ngày và arena. Không dùng Fact Id thay Game Id vì Fact Id chỉ đại diện một đội.
+**SSAS:** Game Id, Full Date, Pts và Fact Team Game Count; dùng tập trận hợp lệ từ MDX Q09 để đối chiếu. Không dùng Fact Id thay Game Id.
 
-**Giới hạn dữ liệu:** arena trong mô hình nguồn gắn với đội, nên cần xác minh có phản ánh địa điểm lịch sử của trận hay chỉ là thông tin sân của đội trong danh mục hiện tại.
-
-### Câu 10 — Đối đầu Lakers–Celtics trong Playoffs
+### Câu 10 — Trong Playoffs, Lakers đã thắng và thua bao nhiêu lượt đội–trận khi gặp Celtics?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -356,9 +353,9 @@ Lọc `Dim Team.Abbreviation = LAL` và **Opponent.Abbreviation = BOS** ở hai 
 
 **Kiểm tra:** `Is Win + Losses = Fact Team Game Count`. Do đã cố định một phía là Lakers, mỗi trận chỉ được đếm một lần; không chia số trận cho 2.
 
-### Câu 11 — Top 5 sân có điểm chủ nhà trung bình cao nhất, 2015–2023
+### Câu 11 — Trong các năm lịch 2015–2023, 5 sân nào có điểm trung bình của đội chủ nhà cao nhất khi mỗi sân có ít nhất 50 lượt đội–trận sân nhà?
 
-Đề gốc có điều kiện **ít nhất 50 trận sân nhà**. Phải lọc điều kiện này trước khi chọn Top 5.
+Câu hỏi có điều kiện **ít nhất 50 trận sân nhà**. Phải lọc điều kiện này trước khi chọn Top 5.
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -375,26 +372,26 @@ Lọc `Dim Team.Abbreviation = LAL` và **Opponent.Abbreviation = BOS** ở hai 
 
 **SSAS:** thêm Arena Name, City, hai measures; lọc Is Home = 1 và năm 2015–2023. Hoàn tất điều kiện 50 trận và Top 5 tại Excel theo thứ tự trên.
 
-**Kiểm tra:** không chỉ chọn Top 5 rồi bỏ các sân dưới 50 trận, vì như vậy có thể thiếu những sân hợp lệ nằm tiếp theo trong bảng xếp hạng. Đây là năm lịch theo SQL minh họa.
+**Kiểm tra:** không chỉ chọn Top 5 rồi bỏ các sân dưới 50 trận, vì như vậy có thể thiếu những sân hợp lệ nằm tiếp theo trong bảng xếp hạng. Đây là năm lịch theo MDX minh họa.
 
-### Câu 12 — Số trận theo quý và điểm trung bình ngày thường/cuối tuần từ 2020
+### Câu 12 — Từ năm lịch 2020, số trận và điểm trung bình thay đổi thế nào khi mở từng năm xuống các quý?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
 | Rows | `Date.Year Number`, `Date.Quarter Number` | Năm rồi quý |
-| Columns | `Date.Is Weekend` | False/0 = Weekday, True/1 = Weekend |
+| Columns | Để trống | Không chia theo ngày thường/cuối tuần |
 | Values | `Unique Games`, `Avg Points` | Số trận không trùng; điểm mỗi đội mỗi trận |
 | Filters | Lọc ngay dropdown Year Number | Các năm >= 2020 đang có dữ liệu |
 
 1. Chọn các năm từ 2020 trở đi trong Year Number.
 2. Sort năm giảm dần; quý tăng dần.
-3. Có thể thu gọn quý để minh họa roll-up, sau đó mở rộng lại để xem chi tiết.
+3. Từ bảng theo năm, mở rộng Year Number để hiện các quý của từng năm.
 
-**SSAS:** thêm Year Number, Quarter Number, Is Weekend và hai measures. Không cần dùng các hierarchy tên `Hierarchy`, `Hierarchy 1`, ... hiện có vì chúng đang là các hierarchy đơn cấp trong file dimension.
+**SSAS:** dùng Calendar Hierarchy để mở Year Number xuống Quarter Number; hai measures là Unique Games và Avg Points. Nếu Browser không hỗ trợ mở cấp, kéo Year Number trước rồi thêm Quarter Number để quay hai mức.
 
 **Kiểm tra:** toàn giải, không lọc đội/sân nhà: tổng Fact Team Game Count thường gấp đôi Unique Games nếu mỗi trận đủ hai dòng. Avg Points vẫn là trung bình cho một đội, không phải tổng điểm hai đội.
 
-### Câu 13 — Top 10 đội có điểm phản công nhanh trung bình cao nhất mùa 2022-23
+### Câu 13 — Trong mùa 2022–23, 10 đội nào có điểm phản công nhanh trung bình mỗi lượt đội–trận cao nhất?
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -403,15 +400,15 @@ Lọc `Dim Team.Abbreviation = LAL` và **Opponent.Abbreviation = BOS** ở hai 
 | Values | `Avg Fast Break Points`, `Avg Points`, `Win Rate` | Điểm phản công/trận; điểm/trận; tỷ lệ thắng |
 | Filters | `Season.Season Label` | 2022-23 |
 
-Top 10 Items by `Avg Fast Break Points`; sort giảm dần. Season Type giữ All để khớp SQL gốc.
+Top 10 Items by `Avg Fast Break Points`; sort giảm dần. Season Type giữ All để khớp MDX hiện tại.
 
 **SSAS:** thêm Full Name và ba measures, lọc Season Label, hoàn tất Top 10 ở Excel nếu cần.
 
 **Kiểm tra:** nếu nhiều ô rỗng, kiểm tra `Fast Break Valid Count` để biết có thống kê phản công nhanh hay không.
 
-### Câu 14 — Cầu thủ quốc tế và tỷ lệ thắng của đội khi có cầu thủ quốc tế ra sân
+### Câu 14 — Mười đội nào có nhiều cầu thủ quốc tế nhất, và tỷ lệ thắng của họ trong các lượt đội–trận có cầu thủ quốc tế ra sân là bao nhiêu?
 
-Chỉ làm sau khi hoàn tất mục 2.5. Tỷ lệ thắng trong SQL gốc bị lặp một dòng Fact cho mỗi cầu thủ phù hợp, nên thực chất bị gia quyền theo số cầu thủ quốc tế ra sân. Hướng dẫn này tính tỷ lệ thắng trên **các lượt đội–trận không nhân bản**, phù hợp mục tiêu phân tích sự hiện diện cầu thủ quốc tế.
+Project hiện đã có liên kết cầu nối qua Fact Id và Player Count; dùng cấu hình này, không cần sửa kho hoặc SSIS. MDX hiện tại đếm tỷ lệ thắng trên các lượt đội–trận không nhân bản và đếm riêng cầu thủ khác nhau. Phạm vi gồm cả trận thắng lẫn thua có ít nhất một cầu thủ quốc tế được ghi nhận ra sân.
 
 | Vùng Excel | Trường cần kéo | Giá trị chọn |
 | --- | --- | --- |
@@ -429,9 +426,9 @@ Chỉ làm sau khi hoàn tất mục 2.5. Tỷ lệ thắng trong SQL gốc bị
 
 **Kiểm tra:** không cộng các dòng Country để ra số trận của đội vì cùng trận có nhiều quốc tịch. Không cộng Player Count các đội để suy ra cầu thủ toàn giải vì một cầu thủ có thể thi đấu cho nhiều đội.
 
-Nếu giảng viên yêu cầu chỉ xét **trận thắng**, thêm `Fact.Is Win = 1`; lúc đó Win Rate luôn 100% và đây là một biến thể khác với SQL gốc. Để Player Count cũng chỉ đếm cầu thủ xuất hiện trong các trận thắng, cần quan hệ Regular với Fact Id của nhóm Player Count như mục 2.5.
+Nếu giảng viên yêu cầu chỉ xét **trận thắng**, thêm `Fact.Is Win = 1`; lúc đó Win Rate luôn 100% và đây là một biến thể khác với MDX hiện tại. Để Player Count cũng chỉ đếm cầu thủ xuất hiện trong các trận thắng, cần quan hệ Regular với Fact Id của nhóm Player Count như mục 2.5.
 
-### Câu 15 — Đối đầu khác miền theo năm, 2018–2023
+### Câu 15 — Trong từng năm lịch 2018–2023, kết quả đối đầu khác miền theo hai hướng Đông–Tây và Tây–Đông khác nhau thế nào?
 
 Điều kiện `Team.Conference <> Opponent.Conference` không phải một checkbox so sánh hai trường. Dùng hai Pivot, mỗi Pivot cố định một chiều đối đầu.
 
@@ -448,7 +445,7 @@ Nếu giảng viên yêu cầu chỉ xét **trận thắng**, thêm `Fact.Is Win
 4. Đặt hai Pivot cạnh nhau trong Q15, ghi tiêu đề `Eastern vs Western` và `Western vs Eastern`.
 5. Không chọn đồng thời cả hai miền ở cả hai Filters, vì cách đó giữ cả đối đầu cùng miền.
 
-**SSAS:** làm hai lượt với hai cặp bộ lọc đảo chiều, hiển thị Year Number và bốn measures. Hai bảng thể hiện đầy đủ nhóm `(year, team_conference)` trong SQL gốc.
+**SSAS:** làm hai lượt với hai cặp bộ lọc đảo chiều, hiển thị Year Number và bốn measures. Hai bảng thể hiện đầy đủ nhóm `(year, team_conference)` trong MDX hiện tại.
 
 **Kiểm tra:** cùng một năm, nếu dữ liệu đủ hai phía, số trận A = B; thắng A + thắng B = số trận A; Win Rate A + Win Rate B = 100%; Avg Plus Minus A và B đối dấu. Không cộng số trận hai bảng rồi gọi đó là số trận duy nhất toàn giải.
 
@@ -472,6 +469,20 @@ Nếu giảng viên yêu cầu chỉ xét **trận thắng**, thêm `Fact.Is Win
 | Số liệu không thay đổi khi lọc | Dimension Usage không có đường liên kết đến measure group | Kiểm tra từng nhóm, đặc biệt các nhóm Distinct Count mới |
 | Câu 7 chỉ có 3 đội toàn giải | Top N áp dụng toàn tập | Tách theo từng Division |
 | Câu 11 có sân dưới 50 trận | Chọn Top N trước điều kiện số trận | Chọn tập sân đủ điều kiện rồi Top 5 |
-| Câu 9 mỗi trận tách hai sân | Hai dòng Fact gán arena khác nhau | Giữ xếp hạng ở cấp Game Id và kiểm tra ETL gán sân |
+| Câu 9 mỗi trận tách hai sân | Đã thêm Arena ngoài yêu cầu hiện tại | Bỏ Arena; dùng Game Id và Full Date |
 
-Các kết quả chỉ mô tả dữ liệu đã nạp. Conference/Division trong dim_team và thông tin arena có thể là danh mục hiện tại được áp dụng cho trận lịch sử; nếu báo cáo lịch sử cần đúng theo thời điểm thi đấu, phải bổ sung mô hình theo thời gian.
+Các kết quả chỉ mô tả dữ liệu đã nạp. Conference/Division trong dim_team và thông tin arena có thể là danh mục hiện tại được áp dụng cho trận lịch sử; bộ câu hỏi hiện tại dùng đúng phạm vi danh mục này và không yêu cầu sửa kho để tái dựng lịch sử.
+
+## 7. Minh chứng bắt buộc cho các đặc tính OLAP
+
+Các bước sau dùng fields và measures hiện có; không thay cấu trúc kho hoặc gói SSIS.
+
+- **Slice — Q04:** giữ Season Type = Playoffs; chụp bộ lọc cùng kết quả.
+- **Dice — Q02:** chụp đồng thời ba phân khu, tháng 1–3 và năm 2023 cùng bảng kết quả.
+- **Drill-down — Q07:** tạo Pivot phụ chưa lọc Top N, Rows gồm Division rồi Full Name, Values gồm FG Accuracy và Is Win, lọc Regular Season 2022–23. Chụp bảng thu gọn ở Division rồi mở rộng xuống Full Name. Sau đó dùng các Pivot từng Division để lấy tối đa ba đội như TOPCOUNT trong Q07. Tỷ lệ của Division được tính lại từ tổng FGM/FGA.
+- **Drill-down — Q12:** chụp kết quả ở cấp Year Number, sau đó mở xuống Quarter Number và chụp lại. Giữ nguyên bộ lọc và hai chỉ số Unique Games, Avg Points.
+- **Pivot — Q08:** ban đầu đặt Season Label rồi Is Win ở Rows, Avg Turnovers ở Values. Chụp kết quả; chuyển Is Win từ Rows sang Columns và chụp lại. Giữ nguyên bộ lọc năm lịch 2018–2023 và đối chiếu các ô tương ứng.
+
+Mỗi cặp ảnh phải giữ cùng phạm vi lọc và measure để thể hiện đúng thao tác. Hướng dẫn này là quy trình thực hiện, chưa xác nhận đã chạy hoặc có đủ ảnh kết quả trên server.
+
+Các file MDX minh chứng chuyển cấp và pivot được liệt kê ở cuối tài liệu 08; có thể chạy trực tiếp để lưu kết quả trước/sau bên cạnh ảnh PivotTable.

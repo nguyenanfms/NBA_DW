@@ -1,0 +1,328 @@
+\chapter{QUÁ TRÌNH KHAI THÁC DỮ LIỆU (DATA MINING)}
+\section{Phân tích dataset gốc}
+\subsection{Tiền xử lý dữ liệu}
+\underline{\textbf{Bước 1}}: \textbf{Đọc dữ liệu.} Nạp \code{pandas}, \code{numpy}, \code{matplotlib} và \code{seaborn}. Lệnh \code{pd.read_csv()} nạp toàn bộ \textbf{63.703 dòng và 30 cột} vào \code{df}. Lệnh \code{df.tail()} xem 5 dòng cuối. Hình chỉ hiển thị các cột mã trận, ngày thi đấu, kết quả và điểm số để bảng dễ đọc.
+\cellfigure{mining-new/notebook-cells/in01.png}{Xem một số cột của 5 dòng cuối trong dữ liệu.}
+
+\underline{\textbf{Bước 2}}: \textbf{Kiểm tra dữ liệu.} Tệp có 63.703 dòng và 30 cột. Kiểm tra theo \code{game_id} cho thấy mỗi trận chỉ xuất hiện một lần. Toàn bộ tệp có \textbf{315.797 ô thiếu}.
+
+\underline{\textbf{Bước 3}}: \textbf{Chọn giai đoạn phân tích.} Lấy \code{season_year} bằng phần dư của \code{season_id} khi chia cho 10.000 và loại các trận giao hữu (\code{Pre Season}). Biểu đồ theo mùa khảo sát tỷ lệ thiếu của \code{fga_home}, \code{fg3a_home}, \code{tov_home} và \code{pts_paint_home}.
+\reportfigure{mining-new/cell-6.png}{Tỷ lệ dữ liệu thiếu theo mùa và khoảng thời gian được chọn.}
+Các mùa đầu thiếu phần lớn chỉ số thống kê. Trong tệp này, điểm vùng sơn bắt đầu xuất hiện từ mùa 1996--97. Mùa 2012--13 chỉ có 85 trận nên nhóm chọn 10 mùa từ 2013--14 đến 2022--23. Tập chọn gồm 12.817 trận. Bốn cột \code{pts_paint_home}, \code{pts_paint_away}, \code{pts_fb_home} và \code{pts_fb_away} mỗi cột còn thiếu 14,93\%, tổng cộng 7.652 ô.
+\cellfigure{mining-new/notebook-cells/in06.png}{Số trận và tỷ lệ thiếu theo cột trong mười mùa đã chọn.}
+
+\underline{\textbf{Bước 4}}: \textbf{Xử lý dữ liệu thiếu.} Nhóm giữ nguyên các ô thiếu trong bước khảo sát. Với Logistic Regression và LightGBM, sau khi chia tập, nhóm lấy \textbf{trung vị từ tập huấn luyện} để điền cho cả hai tập. Trung vị cũng được tính lại trên phần huấn luyện của từng lượt kiểm định chéo để tránh dùng thông tin từ phần đánh giá. Các biến đầu vào của LSTM đều có đủ dữ liệu.
+
+\underline{\textbf{Bước 5}}: \textbf{Xử lý ngày và tạo nhãn.} Chuyển \code{game_date} sang kiểu ngày, tách thành \code{g_year}, \code{g_month} và \code{g_day}. Gán \code{home_win} bằng 1 khi \code{wl_home} là \code{W}, bằng 0 khi đội nhà thua.
+\cellfigure{mining-new/notebook-cells/in08.png}{Dữ liệu sau khi tách ngày, tháng, năm và tạo nhãn đội nhà thắng.}
+
+\subsection{Thống kê mô tả}
+\begin{table}[H]\centering
+\caption{Thống kê điểm số và cách biệt điểm của 12.817 trận.}
+\begin{tabular}{|l|r|r|r|r|r|}
+\hline
+\rowcolor{tablehead}\textbf{Biến} & \textbf{Trung bình} & \textbf{ĐLC} & \textbf{Nhỏ nhất} & \textbf{Trung vị} & \textbf{Lớn nhất}\\\hline
+Điểm đội nhà & 108,55 & 13,01 & 63 & 108 & 175\\\hline
+Điểm đội khách & 106,14 & 13,13 & 66 & 106 & 176\\\hline
+Cách biệt đội nhà & $+2{,}41$ & 14,06 & $-57$ & 3 & 73\\\hline
+\end{tabular}
+\end{table}
+Đội nhà ghi nhiều hơn đội khách trung bình 2,41 điểm. Độ lệch chuẩn 14,06 điểm cho thấy cách biệt thay đổi đáng kể giữa các trận.
+
+\subsection{Trực quan hóa dữ liệu}
+\subsubsection{Số trận thắng theo mùa}
+\reportfigure{mining-new/cell-13.png}{Số trận đội nhà và đội khách thắng theo mùa.}
+Đội nhà thắng 57,37\% trong 12.817 trận. Tỷ lệ này thấp hơn ở các mùa 2019--20 đến 2021--22 so với nhiều mùa khác trong tập dữ liệu. Ba mùa này trùng với giai đoạn COVID-19.
+
+\subsubsection{Phân phối cách biệt điểm}
+\reportfigure{mining-new/cell-14.png}{Phân phối cách biệt điểm của đội nhà.}
+Cách biệt điểm \code{plus_minus_home} phân bố quanh mức $+2{,}41$ điểm. Giá trị dương ứng với đội nhà thắng, giá trị âm ứng với đội khách thắng. Đây là biến mục tiêu của LightGBM Regressor.
+
+\section{Lựa chọn thuộc tính}
+\underline{\textbf{Bước 1}}: \textbf{Tạo thuộc tính.} Tám biến chênh lệch được tính bằng chỉ số của đội nhà trừ chỉ số của đội khách trong cùng trận. Cờ \code{is_playoff} bằng 1 cho trận playoff và bằng 0 cho trận thuộc giai đoạn khác.
+\cellfigure{mining-new/notebook-cells/in12.png}{Mẫu chín thuộc tính sau khi tính chênh lệch giữa hai đội.}
+\begin{table}[H]\centering\small
+\caption{Các thuộc tính cơ sở từ thống kê của trận đấu.}
+\begin{tabular}{|p{.24\linewidth}|p{.67\linewidth}|}
+\hline
+\rowcolor{tablehead}\textbf{Biến} & \textbf{Ý nghĩa}\\\hline
+\code{fg_pct_diff} & Chênh lệch tỷ lệ ném rổ thành công (FGM/FGA).\\\hline
+\code{fg3_pct_diff} & Chênh lệch tỷ lệ ném ba điểm thành công (FG3M/FG3A).\\\hline
+\code{fg3a_rate_diff} & Chênh lệch tỷ trọng ném ba điểm trong tổng lượt ném rổ (FG3A/FGA).\\\hline
+\code{reb_diff} & Chênh lệch số lần bắt bóng bật bảng.\\\hline
+\code{ast_diff} & Chênh lệch số lần kiến tạo.\\\hline
+\code{tov_diff} & Chênh lệch số lần mất bóng.\\\hline
+\code{pts_paint_diff} & Chênh lệch điểm ghi trong vùng sơn.\\\hline
+\code{pts_fb_diff} & Chênh lệch điểm phản công nhanh.\\\hline
+\code{is_playoff} & Cờ cho biết trận thuộc vòng playoff.\\\hline
+\end{tabular}
+\end{table}
+Nhóm bỏ tổng điểm cuối trận, cách biệt điểm và nhãn kết quả khỏi đầu vào của hai mô hình sau trận vì các cột này cho biết trực tiếp đội thắng. Các chỉ số thành phần, chẳng hạn điểm vùng sơn, vẫn mô tả những gì đã diễn ra trong trận.
+
+\underline{\textbf{Bước 2}}: \textbf{Khảo sát tương quan với nhãn thắng thua.}
+\reportfigure{mining-new/cell-17.png}{Tương quan Pearson của các thuộc tính cơ sở với nhãn đội nhà thắng.}
+Chênh lệch tỷ lệ ném rổ thành công có tương quan cao nhất (0,637), tiếp theo là chênh lệch tỷ lệ ném ba điểm thành công (0,468), kiến tạo (0,445) và bóng bật bảng (0,387). Chênh lệch số lần mất bóng có tương quan âm ($-0{,}140$).
+
+\underline{\textbf{Bước 3}}: \textbf{Xác định đầu vào và mục tiêu cho từng mô hình.}
+\begin{table}[H]\centering\small
+\caption{Đầu vào và biến mục tiêu của ba mô hình.}
+\begin{tabular}{|p{.20\linewidth}|p{.46\linewidth}|p{.24\linewidth}|}
+\hline
+\rowcolor{tablehead}\textbf{Mô hình} & \textbf{Đầu vào} & \textbf{Mục tiêu}\\\hline
+Logistic Regression & Chín thuộc tính cơ sở của chính trận đấu. & \code{home_win}\\\hline
+LightGBM Regressor & Chín thuộc tính cơ sở, cộng \code{team_id_home}, \code{team_id_away}, \code{season_year}. & \code{plus_minus_home}\\\hline
+LSTM & Chuỗi 10 trận trước đó của mỗi đội, ngày nghỉ của hai đội và cờ playoff. & \code{home_win}\\\hline
+\end{tabular}
+\end{table}
+
+\section{Ứng dụng mô hình thuật toán}
+Với bài toán phân lớp, lớp dương là đội nhà thắng. Các độ đo dùng trong chương gồm
+\[
+\mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}, \qquad
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\]
+\[
+\mathrm{Recall}=\frac{TP}{TP+FN}, \qquad
+F_1=\frac{2\cdot\mathrm{Precision}\cdot\mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\]
+ROC-AUC đo khả năng xếp trận đội nhà thắng cao hơn trận đội nhà thua theo điểm dự báo. Với hồi quy, \(y_i\) là cách biệt điểm thực tế, \(\hat y_i\) là cách biệt ước lượng và \(\bar y\) là trung bình thực tế.
+\[
+\mathrm{MAE}=\frac{1}{n}\sum_i|y_i-\hat y_i|,\qquad
+\mathrm{RMSE}=\sqrt{\frac{1}{n}\sum_i(y_i-\hat y_i)^2},
+\qquad
+R^2=1-\frac{\sum_i(y_i-\hat y_i)^2}{\sum_i(y_i-\bar y)^2}.
+\]
+
+\subsection{Logistic Regression}
+\subsubsection{Cơ sở lý thuyết}
+Logistic Regression [8, 9] dùng cho bài toán có hai nhãn. Trong dữ liệu NBA, \(y=1\) biểu thị đội nhà thắng và \(y=0\) biểu thị đội khách thắng. Với một trận có chín thuộc tính \(x_1,\ldots,x_9\) đã chuẩn hóa, mô hình nhân từng thuộc tính với hệ số tương ứng, cộng hệ số chặn \(b_0\) rồi đưa kết quả qua \textbf{hàm sigmoid}.
+\[
+z=b_0+\sum_{j=1}^{9} b_jx_j,\qquad
+p=P(y=1\mid x)=\frac{1}{1+e^{-z}}.
+\]
+Điểm \(z\) có thể nhận mọi giá trị thực, còn \(p\) nằm trong khoảng \((0,1)\). Trên hình, \(z=0\) ứng với \(p=0{,}5\), tức ranh giới giữa hai nhãn. Chẳng hạn, nếu \(z=\log 3\) thì \(p=0{,}75\). Với ngưỡng 0,5, trận đó được xếp vào nhóm đội nhà thắng.
+\reportfigure{mining-new/sigmoid.pdf}{Hàm sigmoid và ngưỡng xác suất 0,5.}
+
+Trong chín thuộc tính, nhiều cột được tính theo hiệu giữa đội nhà và đội khách. Chẳng hạn, chênh lệch bóng bật bảng dương nghĩa là đội nhà bắt được nhiều bóng bật bảng hơn. Khi cộng các thành phần \(b_jx_j\), một trận có thể nhận đóng góp dương từ cột này và đóng góp âm từ cột khác. Hệ số chặn \(b_0\) là giá trị của \(z\) khi tất cả thuộc tính đã biến đổi bằng 0. Mốc 0 trên thang MinMaxScaler ứng với giá trị nhỏ nhất trong tập huấn luyện, nên \(b_0\) không thể được đọc trực tiếp thành xác suất thắng khi hai đội có thống kê bằng nhau.
+
+Các hệ số được học từ dữ liệu bằng cách tối thiểu hóa \textbf{log loss}. Với một trận, mất mát là
+\[
+\ell(y,p)=-\big[y\log p+(1-y)\log(1-p)\big].
+\]
+Nếu đội nhà thắng, mất mát bằng \(-\log p\). Xác suất thắng càng thấp thì mức phạt càng lớn. Nếu đội nhà thua, mất mát bằng \(-\log(1-p)\). Nhóm dùng bộ giải \code{lbfgs} và \textbf{điều chuẩn L2} để hạn chế các hệ số quá lớn. Trong cấu hình này, \(C=1\) là nghịch đảo của cường độ điều chuẩn.
+
+Log loss phân biệt hai dự báo cùng gán một nhãn nhưng có mức độ chắc chắn khác nhau. Ví dụ, nếu đội nhà thua, một dự báo \(p=0{,}9\) chịu mức phạt khoảng \(2{,}30\), còn \(p=0{,}6\) chịu mức phạt khoảng \(0{,}92\). Điều chuẩn L2 cộng thêm một khoản phạt theo tổng bình phương các hệ số, qua đó hạn chế việc một biến chi phối quá mạnh kết quả trên tập huấn luyện.
+
+Tỷ số \(p/(1-p)\), gọi là \emph{odds}, so sánh xác suất thắng với xác suất thua. Lấy logarit của tỷ số này cho \(\log[p/(1-p)]=z\). Khi \(x_j\) tăng một lượng \(\Delta\) và các biến khác cố định, odds được nhân với \(e^{b_j\Delta}\). Vì vậy, hệ số dương làm xác suất ước lượng tăng, còn hệ số âm làm xác suất giảm. Với các hệ số được biểu diễn trên hình, \(e^{b_j}\) ứng với \(\Delta=1\) trên thang đã chuẩn hóa. Đơn vị này khác với một lần mất bóng hoặc một điểm phần trăm tỷ lệ ném trúng trên thang gốc.
+
+Mô hình cho phép đọc chiều liên hệ của từng chỉ số từ dấu của hệ số. Mỗi biến có hệ số cố định trên thang log-odds, nên cấu hình này bỏ qua các tương tác chưa được đưa vào đầu vào. Các hệ số mô tả quan hệ trong dữ liệu sau trận và được diễn giải cùng những biến còn lại trong mô hình.
+
+Do sigmoid có dạng chữ S, cùng một mức tăng của \(z\) làm xác suất thay đổi nhiều hơn khi \(p\) đang ở gần \(0{,}5\) so với khi \(p\) đã gần 0 hoặc 1. Vì vậy, một hệ số dương cho biết chiều thay đổi, còn mức tăng xác suất cụ thể phụ thuộc vào thống kê của trận đang xét. Tương quan Pearson ở phần trên đo quan hệ giữa từng biến và kết quả khi xét riêng biến đó. Hệ số Logistic Regression phản ánh quan hệ sau khi đã đưa các biến còn lại vào cùng mô hình, nên hai cách đọc có thể cho thứ tự khác nhau.
+
+\subsubsection{Xây dựng mô hình}
+\underline{\textbf{Bước 1}}: Tạo \code{X_lr} từ chín thuộc tính cơ sở và lấy \code{home_win} làm \code{y_lr}.
+
+\underline{\textbf{Bước 2}}: \textbf{Chia ngẫu nhiên 8:2} với \code{stratify=y_lr} và \code{random_state=42}. Tập huấn luyện có 10.253 trận và tập kiểm tra có 2.564 trận.
+
+\underline{\textbf{Bước 3}}: Tính trung vị trên tập huấn luyện bằng \code{SimpleImputer(strategy='median')}. Hai biến \code{pts_paint_diff} và \code{pts_fb_diff} đều có trung vị bằng 0. Sau khi điền giá trị thiếu cho hai tập, nhóm dùng \code{MinMaxScaler} để đưa các biến huấn luyện về khoảng \([0,1]\) và áp dụng cùng phép biến đổi cho tập kiểm tra.
+\cellfigure{mining-new/notebook-cells/in16.png}{Trung vị dùng để điền ô thiếu và khoảng giá trị sau chuẩn hóa.}
+
+\underline{\textbf{Bước 4}}: Huấn luyện \code{LogisticRegression(C=1.0, solver='lbfgs', max_iter=1000)}. Dùng \code{predict} trả về nhãn và \code{predict_proba} trả về xác suất đội nhà thắng.
+
+\underline{\textbf{Bước 5}}: Xem ma trận nhầm lẫn trên tập kiểm tra và hệ số của mô hình.
+\reportfigure{mining-new/cell-26.png}{Ma trận nhầm lẫn của Logistic Regression.}
+\reportfigure{mining-new/cell-27.png}{Hệ số Logistic Regression trên đầu vào đã chuẩn hóa.}
+
+\underline{\textbf{Bước 6}}: Đánh giá kết quả trên 2.564 trận kiểm tra. \textbf{Accuracy đạt 0,9111} và \textbf{ROC-AUC đạt 0,9749}.
+\begin{table}[H]\centering\small
+\caption{Kết quả phân lớp của Logistic Regression trên tập kiểm tra.}
+\begin{tabular}{|l|r|r|r|r|}\hline
+\rowcolor{tablehead}\textbf{Nhóm} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Số trận}\\\hline
+Đội khách thắng & 0,9131 & 0,8747 & 0,8935 & 1.093\\\hline
+Đội nhà thắng & 0,9097 & 0,9381 & 0,9237 & 1.471\\\hline
+Trung bình theo lớp & 0,9114 & 0,9064 & 0,9086 & 2.564\\\hline
+Trung bình có trọng số & 0,9111 & 0,9111 & 0,9108 & 2.564\\\hline
+\end{tabular}
+\end{table}
+Nhóm kiểm định chéo 5 phần trên tập huấn luyện bằng \code{Pipeline} gồm bộ điền thiếu, bộ chuẩn hóa và bộ phân lớp.
+\begin{table}[H]\centering\small
+\caption{Accuracy qua năm lượt kiểm định chéo của Logistic Regression.}
+\begin{tabular}{|l|r|r|r|r|r|c|}\hline
+\rowcolor{tablehead}\textbf{Lượt} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{TB \(\pm\) ĐLC}\\\hline
+Accuracy & 0,9200 & 0,9108 & 0,9215 & 0,9259 & 0,9224 & \(0{,}9201\pm0{,}0050\)\\\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Nhận xét kết quả}
+Trong chín biến đã chuẩn hóa, chênh lệch tỷ lệ ném thành công có hệ số lớn nhất về trị tuyệt đối (\(+19{,}04\)). Hai biến tiếp theo là chênh lệch mất bóng (\(-14{,}76\)) và bóng bật bảng (\(+14{,}22\)). Giữ các biến còn lại cố định, mô hình ước lượng khả năng đội nhà thắng cao hơn khi đội này ném hiệu quả hơn hoặc bắt bóng bật bảng nhiều hơn đối thủ. Khi đội nhà mất bóng nhiều hơn, xác suất ước lượng giảm.
+
+\subsection{LightGBM Regressor}
+\subsubsection{Cơ sở lý thuyết}
+LightGBM Regressor [10] kết hợp nhiều cây quyết định để ước lượng một giá trị số. Ở đây, giá trị cần ước lượng là \textbf{cách biệt điểm} \(y=\text{điểm đội nhà}-\text{điểm đội khách}\). Mỗi cây dùng các điều kiện trên thuộc tính để đưa trận đấu vào một nút lá. Giá trị tại lá là mức hiệu chỉnh mà cây đó đóng góp vào dự đoán.
+
+Quá trình huấn luyện bắt đầu từ một dự đoán cơ sở. Ở vòng \(m\), mô hình tính sai lệch của dự đoán hiện tại trên tập huấn luyện. Với mất mát bình phương, gradient âm tỷ lệ với phần dư \(y-F_{m-1}(x)\). Cây mới \(h_m\) học từ các phần dư đó rồi hiệu chỉnh dự đoán theo công thức
+\[
+F_m(x)=F_{m-1}(x)+\eta h_m(x),
+\]
+trong đó \(\eta\) là tốc độ học. Tốc độ học 0,05 trong notebook khiến mỗi cây chỉ bổ sung một phần mức hiệu chỉnh. Sau 500 cây, mô hình trả về cách biệt điểm có dấu. Giá trị dương nghiêng về đội nhà, còn giá trị âm nghiêng về đội khách.
+
+Chẳng hạn, giả sử tổ hợp cây hiện tại dự báo đội nhà hơn 3 điểm, trong khi cách biệt thực tế ở một trận huấn luyện là 8 điểm. Phần dư của trận đó bằng \(+5\). Khi xây cây tiếp theo, thuật toán xét phần dư của nhiều trận để tìm các nhóm có sai lệch tương tự. Nếu nút lá dành cho nhóm này đưa ra mức hiệu chỉnh \(+4\), tốc độ học \(0{,}05\) chỉ cộng thêm \(0{,}20\) điểm vào dự báo hiện tại. Các cây sau tiếp tục học từ phần sai lệch còn lại.
+
+Khi tìm điểm chia, LightGBM gom giá trị của mỗi thuộc tính số vào các khoảng và tổng hợp thông tin của mẫu trong từng khoảng. Thuật toán đánh giá các ranh giới giữa các khoảng để giảm số ngưỡng cần xét. Các mã đội ở kiểu \code{category} được xử lý như nhóm rời rạc, nên độ lớn của mã đội không được diễn giải như một thứ hạng.
+
+Cách phát triển theo tầng xét các nút ở cùng độ sâu trước khi chuyển xuống tầng tiếp theo. LightGBM dùng cách \textbf{phát triển theo lá}. Tại mỗi lần chia, nó chọn lá có điểm chia mang lại mức giảm hàm mất mát lớn nhất trong số các lá đang xét. Hai nhánh vì thế có thể có độ sâu khác nhau, như minh họa trong hình.
+\reportfigure{mining-new/tree-growth.pdf}{Minh họa phát triển cây theo tầng và theo lá như trong LightGBM.}
+
+Độ sâu khác nhau có ích khi một nhóm trận cần thêm vài điều kiện để tách các mức cách biệt, trong khi các nhóm khác đã đủ đồng nhất. Theo cấu hình của notebook, mỗi cây có tối đa 31 lá và mỗi lá cần ít nhất 20 mẫu. Hai tham số này giới hạn việc chia cây và giảm khả năng mô hình học theo một vài trận đặc biệt.
+
+Các điểm chia liên tiếp cho phép mô hình học quan hệ phi tuyến giữa thống kê thi đấu và cách biệt điểm. Chẳng hạn, một nhánh có thể xét chênh lệch bóng bật bảng sau khi đã chia các trận theo chênh lệch tỷ lệ ném trúng. Việc liên tục chia sâu một nhánh cũng có thể làm mô hình quá khớp, nhất là khi lá còn ít trận. Trong thí nghiệm này, nhóm giới hạn số lá và đặt số mẫu tối thiểu tại lá. Độ quan trọng theo gain cho biết mỗi biến đóng góp bao nhiêu vào mức cải thiện tại các điểm chia. Để đọc chiều tác động, cần xem thêm cấu trúc hoặc dự đoán của mô hình vì gain chỉ cộng độ lớn của các cải thiện.
+
+Phần dư trên tập kiểm tra được tính bằng cách biệt thực tế trừ cách biệt dự báo. Phần dư dương cho biết mô hình đánh giá thấp cách biệt nghiêng về đội nhà. Khi kiểm tra dấu của dự báo, hai cách biệt \(-0{,}2\) và \(+0{,}2\) tương ứng với hai đội thắng khác nhau, dù chỉ cách nhau \(0{,}4\) điểm. Vì thế, nhóm báo cáo sai số theo điểm và báo cáo riêng kết quả phân lớp khi suy ra đội thắng từ dấu.
+
+\subsubsection{Xây dựng mô hình}
+\underline{\textbf{Bước 1}}: Tạo 12 đặc trưng như bảng đầu vào. Chuyển \code{team_id_home} và \code{team_id_away} sang kiểu \code{category}. Đặt mục tiêu bằng \code{plus_minus_home}, tức điểm đội nhà trừ điểm đội khách.
+
+\underline{\textbf{Bước 2}}: Chia ngẫu nhiên 8:2 với \code{random_state=42}. Tập huấn luyện có 10.253 trận và tập kiểm tra có 2.564 trận.
+
+\underline{\textbf{Bước 3}}: Tính trung vị hai cột \code{pts_paint_diff} và \code{pts_fb_diff} trên tập huấn luyện. Cả hai trung vị bằng 0. Điền hai tập bằng các trung vị này và giữ thang đo gốc.
+
+\underline{\textbf{Bước 4}}: Huấn luyện \code{LGBMRegressor} với \textbf{500 cây}, \textbf{tốc độ học 0,05}, tối đa 31 lá mỗi cây, tối thiểu 20 mẫu mỗi lá, \code{subsample=0.8}, \code{subsample_freq=1} và \code{colsample_bytree=0.8}. Đầu ra là một số điểm có dấu.
+
+\underline{\textbf{Bước 5}}: Đối chiếu dự đoán với thực tế qua đường \(y=x\), khảo sát phần dư \(y-\hat y\), và độ quan trọng theo gain chuẩn hóa.
+\reportfigure{mining-new/cell-37.png}{Cách biệt điểm thực tế và ước lượng của LightGBM.}
+\reportfigure{mining-new/cell-38.png}{Phân phối phần dư của LightGBM.}
+\reportfigure{mining-new/cell-39.png}{Độ quan trọng của thuộc tính theo gain chuẩn hóa.}
+Chênh lệch tỷ lệ ném rổ thành công đóng góp khoảng một nửa tổng gain. Chênh lệch bóng bật bảng, mất bóng và tỷ lệ ném ba điểm thành công là các nhóm tín hiệu nổi bật tiếp theo.
+
+\underline{\textbf{Bước 6}}: Đánh giá sai số ước lượng cách biệt điểm trên tập kiểm tra. Nhóm cũng dùng dấu của cách biệt ước lượng để xác định đội thắng và tính hai độ đo phân lớp.
+\begin{table}[H]\centering\small
+\caption{Kết quả của LightGBM trên tập kiểm tra.}
+\begin{tabular}{|l|l|r|}\hline
+\rowcolor{tablehead}\textbf{Bài toán} & \textbf{Độ đo} & \textbf{Giá trị}\\\hline
+Cách biệt điểm & MAE (điểm) & 3,4086\\\hline
+Cách biệt điểm & RMSE (điểm) & 4,3082\\\hline
+Cách biệt điểm & \(R^2\) & 0,9019\\\hline
+Đội thắng theo dấu cách biệt & Accuracy & 0,9208\\\hline
+Đội thắng theo dấu cách biệt & F1 & 0,9323\\\hline
+\end{tabular}
+\end{table}
+Trong kiểm định chéo \code{KFold} 5 phần, mỗi lượt tính trung vị riêng từ phần huấn luyện.
+\begin{table}[H]\centering\small
+\caption{MAE qua năm lượt kiểm định chéo của LightGBM.}
+\begin{tabular}{|l|r|r|r|r|r|c|}\hline
+\rowcolor{tablehead}\textbf{Lượt} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{TB \(\pm\) ĐLC}\\\hline
+MAE (điểm) & 3,5103 & 3,4550 & 3,6163 & 3,4119 & 3,4522 & \(3{,}4891\pm0{,}0709\)\\\hline
+\end{tabular}
+\end{table}
+\reportfigure{mining-new/cell-41.png}{Ma trận nhầm lẫn khi suy ra đội thắng từ dấu của cách biệt điểm.}
+
+\subsubsection{Nhận xét kết quả}
+Ở trận đầu tiên trong tập kiểm tra, đội nhà thắng 18 điểm. LightGBM trả về \(+11{,}32\), tức xác định đúng đội thắng nhưng ước lượng cách biệt thấp hơn thực tế 6,68 điểm. Tính trên cả tập kiểm tra, sai số tuyệt đối trung bình là 3,41 điểm mỗi trận.
+
+\subsection{LSTM (PyTorch)}
+\subsubsection{Cơ sở lý thuyết}
+LSTM (\emph{Long Short-Term Memory}) [11, 12] là một dạng mạng nơ-ron hồi quy dùng cho dữ liệu có thứ tự. Trong bài toán NBA, mỗi mẫu gồm \textbf{10 bước}, từ cặp trận xa nhất đến cặp trận gần nhất trong lịch sử của hai đội. Tại bước \(t\), mô hình nhận vector \(x_t\) gồm \textbf{25 giá trị}, cùng trạng thái ẩn \(h_{t-1}\) và trạng thái ô nhớ \(C_{t-1}\) từ bước trước.
+
+Hai trận ở cùng một bước là hai trận cùng vị trí trong lịch sử riêng của từng đội, nên chúng có thể diễn ra vào những ngày khác nhau. Từ bước thứ nhất đến bước thứ mười, mạng gặp lần lượt các kết quả, cách biệt điểm và chỉ số thi đấu gần thời điểm cần dự báo hơn. Các trọng số cập nhật trạng thái được dùng chung qua cả 10 bước. Vì vậy, đổi thứ tự các trận có thể làm trạng thái cuối khác đi dù tập hợp các trận vẫn như nhau.
+
+Mạng hồi quy thông thường cập nhật trạng thái ẩn qua một chuỗi phép biến đổi. Khi lan truyền ngược qua nhiều bước, gradient có thể nhỏ dần, khiến thông tin ở những bước đầu khó học. LSTM bổ sung đường truyền riêng cho ô nhớ. Trạng thái này được cập nhật bằng cách cộng phần thông tin cũ được giữ lại với phần thông tin mới được ghi vào.
+\begin{align*}
+f_t &= \sigma(W_f x_t+U_f h_{t-1}+b_f),&
+i_t &= \sigma(W_i x_t+U_i h_{t-1}+b_i),\\
+o_t &= \sigma(W_o x_t+U_o h_{t-1}+b_o),&
+\widetilde C_t &= \tanh(W_c x_t+U_c h_{t-1}+b_c).
+\end{align*}
+Các ma trận \(W\), \(U\) và hệ số chặn \(b\) được học khi huấn luyện. Hàm sigmoid đưa giá trị của từng cổng về khoảng \((0,1)\). \textbf{Cổng quên} \(f_t\) điều chỉnh phần ô nhớ cũ được giữ lại, \textbf{cổng vào} \(i_t\) điều chỉnh phần thông tin mới \(\widetilde C_t\) được ghi, còn \textbf{cổng ra} \(o_t\) điều chỉnh phần ô nhớ được dùng để tạo trạng thái ẩn.
+\[
+C_t=f_t\odot C_{t-1}+i_t\odot\widetilde C_t,\qquad
+h_t=o_t\odot\tanh(C_t).
+\]
+Ký hiệu \(\odot\) là phép nhân theo từng phần tử. Khi một phần tử của \(f_t\) gần 1, thành phần tương ứng của ô nhớ cũ có thể đi qua bước hiện tại với ít suy giảm. Cơ chế này giúp mạng học được quan hệ giữa các bước cách xa nhau hơn trong chuỗi.
+\reportfigure{mining-new/lstm-cell.pdf}{Luồng thông tin qua các cổng và trạng thái ô nhớ của LSTM.}
+
+Xét một thành phần của ô nhớ. Nếu giá trị cổng quên gần 1 và giá trị cổng vào gần 0, thành phần đó chủ yếu giữ giá trị từ bước trước. Nếu cổng quên gần 0 và cổng vào gần 1, giá trị mới chiếm phần lớn trong phép cập nhật. Cổng ra điều khiển phần thông tin đưa vào \(h_t\), còn \(C_t\) tiếp tục được truyền sang bước kế tiếp. Mỗi cổng là một vector, nên ở cùng một bước, mạng có thể giữ một số thành phần và cập nhật các thành phần khác.
+
+Sau khi đọc hết 10 bước, notebook lấy trạng thái ẩn cuối \(h_{10}\) làm đầu vào cho bộ phân lớp. Bộ phân lớp trả về một logit, tức điểm số trước sigmoid. Khi huấn luyện, \code{BCEWithLogitsLoss} tính mất mát trực tiếp từ logit và nhãn trận. Khi dự báo, sigmoid chuyển logit thành xác suất đội nhà thắng.
+
+Tập huấn luyện dùng để cập nhật trọng số. Tập xác thực có hai vai trò. Trước hết, mất mát xác thực giúp chọn epoch để giữ lại trọng số. Sau đó, phân bố xác suất dự báo trên tập này giúp chọn ngưỡng phân lớp theo tỷ lệ thắng sân nhà trong tập huấn luyện. Việc đổi ngưỡng có thể thay nhãn của một trận mà vẫn giữ nguyên xác suất đã dự báo cho trận đó. Khi sang tập kiểm tra, cả trọng số lẫn ngưỡng đều đã được cố định.
+
+Thứ tự trong chuỗi cho phép mô hình phân biệt hai lịch sử có cùng số trận thắng nhưng diễn biến khác nhau, chẳng hạn thắng nhiều ở đầu chuỗi hoặc ở cuối chuỗi. Phép thử chỉ quan sát các trận đã đấu cùng thông tin có trước trận. Trận sắp diễn ra có thể chịu ảnh hưởng của đội hình hoặc chấn thương mà các biến trong chuỗi hiện tại chưa thể hiện trực tiếp.
+
+\subsubsection{Xây dựng mô hình}
+\underline{\textbf{Bước 1}}: Chuyển 12.817 trận thành 25.634 lượt đội--trận, sắp theo mã đội, ngày và mã trận. Tính số ngày chênh lệch giữa hai ngày thi đấu liên tiếp của mỗi đội (giới hạn tối đa 7 ngày, gán 7 cho trận đầu). Các thuộc tính của chuỗi đã chọn không có giá trị thiếu.
+\cellfigure{mining-new/notebook-cells/in36.png}{Mẫu bảng lịch sử theo từng đội và từng trận.}
+
+\underline{\textbf{Bước 2}}: Với mỗi đội, lấy 10 trận đã đấu ngay trước trận cần dự báo. Notebook kiểm tra ngày các trận lịch sử nhỏ hơn ngày trận cần dự báo và chỉ giữ trận mà cả hai đội có đủ lịch sử. Mỗi bước gồm 11 thuộc tính của mỗi đội và 3 thuộc tính ngữ cảnh được lặp theo chuỗi.
+\begin{table}[H]\centering\small
+\caption{Các nhóm biến trong một bước thời gian của LSTM.}
+\begin{tabular}{|p{.20\linewidth}|p{.69\linewidth}|}
+\hline
+\rowcolor{tablehead}\textbf{Nhóm} & \textbf{Biến và ý nghĩa}\\\hline
+Lịch sử của mỗi đội (11 biến) & \code{is_home} (cờ sân nhà), \code{pts} (điểm ghi), \code{opp_pts} (điểm đối thủ), \code{plus_minus} (cách biệt), \code{fg_pct} (tỷ lệ ném rổ trúng), \code{fg3_pct} (tỷ lệ ném ba điểm trúng), \code{reb} (bóng bật bảng), \code{ast} (kiến tạo), \code{tov} (mất bóng), \code{win} (kết quả), \code{rest_days} (số ngày chênh lệch giữa hai ngày thi đấu liên tiếp, tối đa 7 ngày).\\\hline
+Trận sắp diễn ra (3 biến) & \code{is_playoff} (cờ playoff), \code{h_rest} và \code{a_rest} (số ngày chênh lệch từ trận trước của đội nhà và đội khách, tối đa 7 ngày).\\\hline
+\end{tabular}
+\end{table}
+Tập đầu vào có kích thước \(12.661\times 10\times 25\). Nhãn \code{home_win} là kết quả của trận cần dự báo. Điểm số và nhãn dùng trong chuỗi thuộc về các trận quá khứ.
+
+\underline{\textbf{Bước 3}}: \textbf{Chia theo thứ tự thời gian} thành 9.115 trận huấn luyện (khoảng 72\%), 1.013 trận xác thực (khoảng 8\%) và 2.533 trận kiểm tra (khoảng 20\%). Tập kiểm tra trải từ 01/11/2021 đến 12/06/2023. Đây là phép mô phỏng dự báo từng trận, trong đó kết quả của các trận trước đó đã có thể sử dụng.
+\cellfigure{mining-new/notebook-cells/in38.png}{Kích thước và khoảng thời gian của ba tập LSTM.}
+
+\underline{\textbf{Bước 4}}: Tính trung bình và độ lệch chuẩn của từng biến từ các bước thời gian trong tập huấn luyện bằng \code{StandardScaler}. Dùng các giá trị này để chuẩn hóa cả tập xác thực và kiểm tra.
+
+\underline{\textbf{Bước 5}}: Xây dựng \code{LSTMClassifier} với lớp \code{LSTM(25, 64)}. Vector ẩn cuối đi qua \code{Dropout(0.3)}, \code{Linear(64, 32)}, ReLU, \code{Dropout(0.15)} và \code{Linear(32, 1)}. Huấn luyện bằng \code{BCEWithLogitsLoss}, Adam (tốc độ học \(10^{-3}\), hệ số suy giảm trọng số \(10^{-4}\)) và batch 128. Cơ chế dừng sớm đợi 5 epoch và dừng tại epoch 11, sau đó khôi phục trọng số tốt nhất ở epoch 6 (validation loss 0,6489).
+\reportfigure{mining-new/cell-51.png}{Đường mất mát huấn luyện và xác thực của LSTM.}
+
+\underline{\textbf{Bước 6}}: \textbf{Chọn ngưỡng phân lớp trên tập xác thực}. Sau khi khôi phục trọng số, nhóm áp dụng sigmoid để tính xác suất đội nhà thắng cho 1.013 trận xác thực. Tỷ lệ đội nhà thắng trên tập huấn luyện là \(r_{\mathrm{train}}=0{,}5773\). Để tỷ lệ chọn đội nhà trên tập xác thực xấp xỉ mức này, nhóm lấy phân vị \(1-r_{\mathrm{train}}\) của các xác suất dự báo trên tập xác thực.
+\[
+\tau=Q_{1-r_{\mathrm{train}}}\bigl(\hat p_{\mathrm{val}}\bigr)
+    =0{,}5436.
+\]
+Nhóm cố định ngưỡng này và gán nhãn đội nhà thắng cho các trận kiểm tra có xác suất từ \(\tau\) trở lên. Tỷ lệ thắng quan sát trên tập kiểm tra chỉ dùng để đối chiếu sau khi dự báo.
+\cellfigure{mining-new/notebook-cells/in42.png}{Chọn ngưỡng theo phân vị trên tập xác thực và áp dụng cho tập kiểm tra.}
+
+\underline{\textbf{Bước 7}}: Trực quan hóa kết quả. Phần (a) hiển thị xác suất dự báo của \textbf{3.546 trận} trên tập xác thực và tập kiểm tra. Khung tím đánh dấu các trận 974 đến 1.053. Hai đường nối dẫn từ khung này xuống phần (b), gồm \textbf{40 trận cuối của tập xác thực và 40 trận đầu của tập kiểm tra}. Màu của mỗi điểm biểu thị đội thắng thực tế. Các trận có xác suất từ 0,50 đến dưới 0,5436 chuyển từ nhãn đội nhà thắng sang đội khách thắng khi đổi ngưỡng.
+\cellfigure{mining-new/lstm-validation-zoom.pdf}{Xác suất dự báo trên hai tập và phần phóng to quanh ranh giới xác thực và kiểm tra.}
+\reportfigure{mining-new/lstm-rolling.png}{Tỷ lệ đội nhà thắng thực tế và dự báo qua cửa sổ trượt 100 trận, với tối thiểu 20 trận ở đầu chuỗi.}
+Đường tỷ lệ trượt cho biết mô hình chọn đội nhà thắng thường xuyên đến đâu trong các nhóm trận liên tiếp. Nâng ngưỡng làm giảm tỷ lệ chọn đội nhà. Hai đường tỷ lệ có thể xích lại gần nhau dù một số nhãn dự báo cho từng trận bị sai.
+\reportfigure{mining-new/cell-52.png}{Ma trận nhầm lẫn của LSTM trên tập kiểm tra theo thời gian.}
+
+\underline{\textbf{Bước 8}}: Trên tập kiểm tra theo thời gian, LSTM với ngưỡng 0,5436 đạt \textbf{Accuracy 0,6048} và \textbf{ROC-AUC 0,6346}. Cách luôn chọn đội nhà thắng đạt Accuracy 0,5657 trên cùng tập.
+\begin{table}[H]\centering\small
+\caption{Kết quả phân lớp của LSTM trên tập kiểm tra.}
+\begin{tabular}{|l|r|r|r|r|}\hline
+\rowcolor{tablehead}\textbf{Nhóm} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{Số trận}\\\hline
+Đội khách thắng & 0,5450 & 0,5455 & 0,5452 & 1.100\\\hline
+Đội nhà thắng & 0,6508 & 0,6504 & 0,6506 & 1.433\\\hline
+Trung bình theo lớp & 0,5979 & 0,5979 & 0,5979 & 2.533\\\hline
+Trung bình có trọng số & 0,6049 & 0,6048 & 0,6048 & 2.533\\\hline
+\end{tabular}
+\end{table}
+Nhóm kiểm định chéo theo thời gian 3 phần bằng \code{TimeSeriesSplit} trên 80\% dữ liệu đầu. Trong mỗi lượt, 10\% cuối của phần huấn luyện làm tập xác thực để dừng sớm và chọn ngưỡng theo cùng quy tắc phân vị. Tỷ lệ tham chiếu lấy từ phần dùng để cập nhật trọng số của lượt đó. Ngưỡng được áp dụng cho phần đánh giá ở sau theo thời gian.
+\begin{table}[H]\centering\small
+\caption{Kết quả kiểm định chéo theo thời gian của LSTM.}
+\begin{tabular}{|l|r|r|r|c|}\hline
+\rowcolor{tablehead}\textbf{Độ đo} & \textbf{Lượt 1} & \textbf{Lượt 2} & \textbf{Lượt 3} & \textbf{TB \(\pm\) ĐLC}\\\hline
+Accuracy & 0,6355 & 0,6422 & 0,6062 & \(0{,}6280\pm0{,}0156\)\\\hline
+ROC-AUC & 0,6700 & 0,6713 & 0,6487 & \(0{,}6633\pm0{,}0104\)\\\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{Nhận xét kết quả}
+Ở ngưỡng 0,5436, LSTM chọn đội nhà thắng trong 56,53\% số trận kiểm tra, gần với tỷ lệ thực tế 56,57\%. Với ngưỡng 0,50, mô hình chọn đội nhà trong 68,46\% số trận. Khi nâng ngưỡng, tỷ lệ nhận diện đúng các trận đội khách thắng tăng từ 41,45\% lên 54,55\%, trong khi Accuracy giảm từ 61,03\% xuống 60,48\%. Kết quả ở ngưỡng đã chọn vẫn cao hơn mốc luôn chọn đội nhà \textbf{3,91 điểm phần trăm}. ROC-AUC giữ ở mức 0,6346 vì phép đổi ngưỡng chỉ thay nhãn phân lớp, còn các xác suất và thứ tự của chúng giữ nguyên.
+
+\subsection{So sánh và tổng kết các mô hình}
+\begin{table}[H]\centering\small
+\caption{Tổng hợp độ đo theo bài toán và thời điểm có dữ liệu đầu vào.}
+\begin{tabular}{|p{.18\linewidth}|p{.23\linewidth}|p{.50\linewidth}|}
+\hline
+\rowcolor{tablehead}\textbf{Mô hình hoặc mốc} & \textbf{Thiết kế kiểm tra} & \textbf{Kết quả}\\\hline
+Luôn chọn đội nhà & Toàn bộ 12.817 trận & Tỷ lệ thắng sân nhà 57,37\%, dùng để mô tả dữ liệu.\\\hline
+Logistic Regression & Sau trận, chia ngẫu nhiên có phân tầng & Accuracy 91,11\%, F1 0,9237, ROC-AUC 0,9749.\\\hline
+LightGBM Regressor & Sau trận, chia ngẫu nhiên & MAE 3,41 điểm, RMSE 4,31 điểm, \(R^2=0{,}9019\). Accuracy theo dấu cách biệt 92,08\%.\\\hline
+Luôn chọn đội nhà & Tập kiểm tra của LSTM & Accuracy 56,57\%.\\\hline
+LSTM & Trước trận, 20\% cuối theo thời gian & Accuracy 60,48\%, F1 0,6506, ROC-AUC 0,6346.\\\hline
+\end{tabular}
+\end{table}
+\reportfigure{mining-new/accuracy.pdf}{Accuracy của ba mô hình và mốc luôn chọn đội nhà trên tập kiểm tra của LSTM.}
+Logistic Regression và LightGBM được đánh giá bằng thống kê sau trận trên các tập chia ngẫu nhiên. Với dự báo trước trận, LSTM đạt 60,48\% so với mốc 56,57\% của cách luôn chọn đội nhà trên cùng tập kiểm tra theo thời gian.
+

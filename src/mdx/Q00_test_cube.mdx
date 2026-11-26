@@ -1,0 +1,10 @@
+-- Thử kết nối SSAS và xác nhận cube NBA DW đã Process.
+-- SSMS: Connect > Analysis Services > New Query > MDX.
+SELECT
+  {
+    [Measures].[Fact Team Game Count],
+    [Measures].[Is Win],
+    [Measures].[Win Rate]
+  } ON COLUMNS,
+  NON EMPTY [Dim Team].[Conference].[Conference].Members ON ROWS
+FROM [NBA DW];

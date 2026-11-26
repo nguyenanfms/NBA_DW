@@ -1,0 +1,12 @@
+-- Video variant: all qualifying teams, not Top N. Use the same question in SSAS and Excel.
+-- Q01; cube NBA DW; run in SSMS Analysis Services / New Query / MDX.
+SELECT
+  {[Measures].[Fact Team Game Count], [Measures].[Is Win], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY Order(
+    NonEmpty([Dim Team].[Full Name].[Full Name].Members, [Measures].[Fact Team Game Count]),
+    [Measures].[Win Rate], BDESC
+  ) ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Team].[Conference].&[Western Conference],
+       [Dim Season].[Season Type].&[Regular Season],
+       [Dim Date].[Year Number].&[2022]);

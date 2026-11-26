@@ -34,6 +34,7 @@ BTA11/
 tham khảo.pdf
 *.pdf
 !image/*.pdf
+!latex/nba-report-prism-final/images/*.pdf
 
 # Bài tập trên lớp
 bài tập quá trình/
@@ -45,3 +46,36 @@ backups/
 # Superseded screenshots and local rename history
 image/ssis/_archive/
 image/ssis/image_names.json
+
+# IDE and local agent folders
+.idea/
+.claude/
+
+# Screen recordings and database binaries (>100MB exceeds GitHub limit)
+power_bi_video/
+*.mp4
+*.mkv
+*.mov
+*.mdf
+*.ldf
+
+# Old/backup LaTeX folders, archives, and duplicate DOCX copies
+latex/backup_20261124_020748/
+latex/nba-report/
+latex/nba-report-preview.pdf
+latex/nba-report-prism-collab.zip
+latex/main.docx
+latex/nba-report-prism-final/main.docx
+
+# LaTeX build artifacts
+latex/**/.build/
+*.aux
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.xdv

@@ -1,4 +1,4 @@
-﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="572c4d4b-cf2b-4a03-81c4-a5a6fc059eea" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="6fae3ad7-b70d-45a7-8c6b-131b7f136c1a" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>Dim Arena</ID>
   <Name>Dim Arena</Name>
   <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
@@ -6,6 +6,32 @@
   <Annotations>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+      <Value>
+        <dds xmlns="">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="2" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4023" scrolltop="-11991" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="24384" y="27369" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+            <font>
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
+            </font>
+            <mouseicon>
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
+            </mouseicon>
+          </diagram>
+          <layoutmanager>
+            <ddsxmlobj />
+          </layoutmanager>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="dim_arena" left="-3430" top="-11240" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3133" height="3387" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00003d0c00003b0d0000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_dim_arena" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+        </dds>
+      </Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
@@ -21,19 +47,19 @@
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
-      <Value>0</Value>
+      <Value>-4023</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
-      <Value>0</Value>
+      <Value>-11991</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
-      <Value>0</Value>
+      <Value>-3430</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
-      <Value>0</Value>
+      <Value>-11240</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
@@ -42,53 +68,53 @@
   </Annotations>
   <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
   <State>Unprocessed</State>
-  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="ec59f9d2-e901-42d1-af71-ec5405113de5">
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="6aa8b8bc-7bd2-4594-975e-6a277774cce0">
     <DataSourceViewID>NBA DW</DataSourceViewID>
   </Source>
   <UnknownMember>Visible</UnknownMember>
-  <ErrorConfiguration dwd:design-time-name="a616b54d-dbb4-447f-8017-a1bc9d545e95">
+  <ErrorConfiguration dwd:design-time-name="b229db80-53ee-4bcb-83e0-7cd2c682938d">
     <KeyNotFound>ReportAndStop</KeyNotFound>
     <KeyDuplicate>ReportAndStop</KeyDuplicate>
     <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
   </ErrorConfiguration>
   <CurrentStorageMode>Molap</CurrentStorageMode>
   <Attributes>
-    <Attribute dwd:design-time-name="aa5d007d-b4ea-488c-a3f5-84629a1ff7d7">
+    <Attribute dwd:design-time-name="48193d4b-a32e-4391-9e80-3f1049be1682">
       <ID>Arena Key</ID>
       <Name>Arena Key</Name>
       <Usage>Key</Usage>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="e1822dd4-44e5-41cd-a0b6-2d4af7048729">
+        <KeyColumn dwd:design-time-name="bac49910-59d6-40b3-b8db-826f4602fd40">
           <DataType>Integer</DataType>
           <NullProcessing>UnknownMember</NullProcessing>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="a91c6314-7268-4be2-b572-d16273340a1a">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="37a9fc1c-aad4-4adf-85c6-893071987f48">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>arena_key</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <AttributeRelationships>
-        <AttributeRelationship dwd:design-time-name="ca1c1c6e-03ac-46f4-89af-6967362d0fc5">
+        <AttributeRelationship dwd:design-time-name="99c0558d-7549-4173-ba59-3670f508287e">
           <AttributeID>Team Id</AttributeID>
           <Name>Team Id</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="4c433c6c-6324-4269-ac54-9e0c42c48deb">
+        <AttributeRelationship dwd:design-time-name="5a48ea37-08c6-477e-8fb7-6a21e2568062">
           <AttributeID>Arena Name</AttributeID>
           <Name>Arena Name</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="96ff1af9-c65e-4378-ad41-829ee74aec32">
+        <AttributeRelationship dwd:design-time-name="6b7e4210-481f-4605-b531-3d2b92e76df3">
           <AttributeID>Arena Capacity</AttributeID>
           <Name>Arena Capacity</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="dcc022a4-14ca-45c7-a521-ad8335b079bc">
+        <AttributeRelationship dwd:design-time-name="5ada200d-15ee-46d0-90f8-5663874fe84a">
           <AttributeID>City</AttributeID>
           <Name>City</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="d282a768-ab06-4f3b-9a7d-1f3e00bf00cd">
+        <AttributeRelationship dwd:design-time-name="adafe67a-ff92-459f-979f-3710830099e2">
           <AttributeID>Owner</AttributeID>
           <Name>Owner</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="ba4d9c7b-82be-4a0e-a85b-82768020aa52">
+        <AttributeRelationship dwd:design-time-name="17eb5606-08d3-4ff5-833c-c84afd12700d">
           <AttributeID>Head Coach</AttributeID>
           <Name>Head Coach</Name>
         </AttributeRelationship>
@@ -97,13 +123,13 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="156c66c5-d783-4e4d-8aef-4610a1ee5feb">
+    <Attribute dwd:design-time-name="d07c3c03-00cf-4d31-be7c-b8a27ac860dc">
       <ID>Team Id</ID>
       <Name>Team Id</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="e45f0026-459e-4484-a65b-acc95210a7c1">
+        <KeyColumn dwd:design-time-name="b0987836-6b93-4dab-a201-eb549bb2fd46">
           <DataType>BigInt</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="5bf7f6a4-c00b-4292-9f6e-068643fe7d66">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="015408e9-4515-4e8f-a4fa-b59c30d885b8">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>team_id</ColumnID>
           </Source>
@@ -113,14 +139,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="643a08d2-8626-4efc-944e-f75222b8ce78">
+    <Attribute dwd:design-time-name="9fd20254-ce76-4488-942c-689265b27a2e">
       <ID>Arena Name</ID>
       <Name>Arena Name</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="ca35e9b0-8d58-485e-8297-441d1c8f7758">
+        <KeyColumn dwd:design-time-name="a0967243-845f-49e6-80db-a63e94f15f3f">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="53551cb9-2cab-411e-be3c-7627a7e132ca">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="af31f2de-6b1e-4599-9751-632a87ee6b51">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>arena_name</ColumnID>
           </Source>
@@ -130,13 +156,13 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="7877a76a-a2e9-4b34-a253-329ef6fa6e69">
+    <Attribute dwd:design-time-name="30c95639-b034-4a6a-b834-603f34a1648a">
       <ID>Arena Capacity</ID>
       <Name>Arena Capacity</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="f211e45c-1eeb-41df-97bf-326fc782dc78">
+        <KeyColumn dwd:design-time-name="71544020-f096-439b-b6b7-2560d335a1bf">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="f28823b4-70ab-4980-98d7-69976cc358c0">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="0e4d9552-67e0-4102-a155-d48430bc49cf">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>arena_capacity</ColumnID>
           </Source>
@@ -146,14 +172,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="3fcf8d54-21ce-4f8b-9dad-5f707a9ae8b9">
+    <Attribute dwd:design-time-name="103c1015-57f5-400f-b606-f91c08f5321d">
       <ID>City</ID>
       <Name>City</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="32a489f8-ac8f-4fb3-b7c1-653ac52761c1">
+        <KeyColumn dwd:design-time-name="1d69ec17-afe5-4249-835c-6954a3064da5">
           <DataType>WChar</DataType>
           <DataSize>50</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="bb9a724e-d9b1-4b86-b608-2b9393053bb3">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="402ce0a6-c07e-42e8-accc-10854ce1635e">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>city</ColumnID>
           </Source>
@@ -163,14 +189,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="25e3f018-6737-47f4-b13d-e2f8a369a190">
+    <Attribute dwd:design-time-name="9daeb22f-9e21-4c05-add2-40bf0a87621c">
       <ID>Owner</ID>
       <Name>Owner</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="5d536456-4a6b-451c-bcad-c9fa866f9afc">
+        <KeyColumn dwd:design-time-name="6627f0a8-26cc-457f-9eb2-fd00960a0b9a">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="9866b7aa-0623-4a12-ae8c-e5187f0edd2d">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="0d9165ac-eaed-43dc-97e0-64983130c33f">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>owner</ColumnID>
           </Source>
@@ -180,14 +206,14 @@
       <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
       <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="4ad3f524-158f-4a8f-9b75-b90e478b12d1">
+    <Attribute dwd:design-time-name="f756ed81-f6d2-46a8-909c-9ebc8d474934">
       <ID>Head Coach</ID>
       <Name>Head Coach</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="c8be40e7-7456-4da8-ad87-1c19a434e5b5">
+        <KeyColumn dwd:design-time-name="383b291c-4e5c-4340-8a53-4cf258662e71">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="730a86ac-ce99-403b-b5e8-d754ff376857">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="5f300b78-9295-4e96-b124-a0d9db30314e">
             <TableID>dbo_dim_arena</TableID>
             <ColumnID>head_coach</ColumnID>
           </Source>

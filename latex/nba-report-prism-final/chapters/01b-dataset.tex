@@ -1,0 +1,169 @@
+\section{Giới thiệu về dataset}
+\subsection{Tổng quan dataset}
+Nhóm sử dụng bộ NBA Basketball Database do Wyatt Walsh đăng trên Kaggle [1]. Tác giả thu thập dữ liệu tự động từ API thống kê chính thức của NBA. Bộ dữ liệu gồm kết quả trận đấu, danh mục đội, hồ sơ cầu thủ và diễn biến từng tình huống, trải từ mùa đầu tiên 1946-47 đến hết mùa 2022-23. Liên kết tải nằm ở mục tài liệu tham khảo. Các số liệu trong báo cáo lấy từ bản đã tải về dự án; bộ dữ liệu trên Kaggle có thể đã được cập nhật sau đó.
+
+\reportfigure{kaggle_nba_database.png}{Bộ dữ liệu NBA được sử dụng trong dự án.}
+
+\subsection{Mô tả số dòng, cột, thời gian thu thập dữ liệu}
+Nhóm trận đấu gồm game, game\_info, game\_summary, line\_score và other\_stats; nhóm đội gồm team, team\_details, team\_history và team\_info\_common; nhóm cầu thủ gồm player, common\_player\_info, draft\_history và draft\_combine\_stats. play\_by\_play cung cấp mã cầu thủ xuất hiện trong diễn biến. officials và inactive\_players không được dùng để tạo bảng đích hiện tại.
+
+Độ phủ của các nguồn khác nhau. Thông tin sân chỉ có cho 25 trong 30 đội, hồ sơ chi tiết chỉ có cho 4.171 trong 4.831 cầu thủ, và play\_by\_play chỉ ghi diễn biến của một phần các trận. Vì player\_game được trích từ play\_by\_play, bảng này chỉ chứa những cầu thủ xuất hiện trong các sự kiện được ghi lại; với các trận thiếu diễn biến, danh sách ra sân có thể không đủ.
+
+Bảng \ref{tab:raw-files} ghi số dòng và số cột của 16 tệp gốc, đếm trên bản dữ liệu nhóm đã tải.
+\begingroup\small
+\begin{longtable}{|p{0.52\linewidth}|p{0.18\linewidth}|p{0.18\linewidth}|}
+\caption{Quy mô 16 tệp nguồn.}\label{tab:raw-files}\\
+\hline \reportcell{tablehead}{Tệp} & \reportcell{tablehead}{Số dòng} & \reportcell{tablehead}{Số cột}\\\hline\endfirsthead
+\hline \reportcell{tablehead}{Tệp} & \reportcell{tablehead}{Số dòng} & \reportcell{tablehead}{Số cột}\\\hline\endhead
+game.csv & 65.698 & 55\\\hline
+game\_info.csv & 58.053 & 4\\\hline
+game\_summary.csv & 58.110 & 14\\\hline
+line\_score.csv & 58.053 & 43\\\hline
+other\_stats.csv & 28.271 & 26\\\hline
+play\_by\_play.csv & 13.592.899 & 34\\\hline
+team.csv & 30 & 7\\\hline
+team\_details.csv & 25 & 14\\\hline
+team\_history.csv & 52 & 5\\\hline
+team\_info\_common.csv & 0 & 26\\\hline
+player.csv & 4.831 & 5\\\hline
+common\_player\_info.csv & 4.171 & 33\\\hline
+draft\_history.csv & 7.990 & 14\\\hline
+draft\_combine\_stats.csv & 1.202 & 47\\\hline
+officials.csv & 70.971 & 5\\\hline
+inactive\_players.csv & 110.191 & 9\\\hline
+\end{longtable}
+\endgroup
+game.csv có 65.698 dòng. Sau khi loại trùng game\_id và ghép các nguồn phụ còn 65.642 trận; con số này là mốc đầu vào của bước lọc theo danh mục đội ở mục sau.
+\subsection{Làm sạch dữ liệu}
+\subsubsection{Danh mục đội và cầu thủ}
+Thông tin đội được ghép từ danh mục định danh và thông tin chi tiết theo mã đội. Tệp kết quả giữ 30 đội, tên, địa điểm và các thuộc tính sân. Nhóm để trống các ô thiếu thông tin sân và kiểm tra lại ở bước nạp, vì tên sân lấy từ nguồn khác có thể thuộc một thời điểm khác.
+
+Hồ sơ cầu thủ lấy danh mục player làm nền, ghép trái với thông tin nhân thân, tuyển chọn và kiểm tra thể chất. Các bảng bổ sung được loại trùng theo mã cầu thủ trước khi ghép. Ngày sinh được chuẩn hóa về năm-tháng-ngày; một số cột số nguyên có ô trống dùng kiểu số nguyên có hỗ trợ giá trị thiếu. Trường học được thay dấu phẩy để phù hợp cách đọc CSV của package hiện tại.
+\subsubsection{Tích hợp trận đấu}
+Notebook loại trùng game\_id trước khi ghép các nguồn phụ. Sau khi ghép, chỉ 30 cột phục vụ mô hình hiện tại được giữ lại; attendance và điểm từng hiệp không nằm trong tệp đầu ra. Các trận có mã đội ngoài danh mục 30 đội bị loại, nên số trận giảm từ 65.642 xuống 63.703, tức bỏ 1.939 trận (khoảng 2,95\%).
+
+CSV đầu ra vẫn còn ô trống ở các cột thống kê, ví dụ fg3m\_home thiếu ở 11.397 trận. Ô trống nghĩa là nguồn không ghi chỉ số đó, khác với chỉ số bằng 0, nên các cột này được phép NULL trong DDL và khi phân tích cần xét độ phủ theo từng giai đoạn.
+\subsubsection{Trích xuất liên kết cầu thủ với trận đấu}
+play\_by\_play được đọc theo từng khối một triệu dòng. Ba cặp mã cầu thủ và mã đội trong sự kiện được đưa về cùng cấu trúc game\_id, player\_id, team\_id rồi loại trùng. Các dòng thiếu đội, mã cầu thủ không hợp lệ hoặc không thuộc danh mục được loại; mã trận phải có trong danh sách trận đã xử lý. CSV cuối cùng có 616.542 dòng.
+\subsubsection{Kết quả đầu ra sau làm sạch}
+
+\begingroup\small
+\begin{longtable}{|p{0.31\linewidth}|p{0.11\linewidth}|p{0.10\linewidth}|p{0.39\linewidth}|}
+\caption{Quy mô bốn tệp đầu vào SSIS, không tính dòng tiêu đề.}\\
+\hline \reportcell{tablehead}{Tệp CSV} & \reportcell{tablehead}{Số dòng} & \reportcell{tablehead}{Số cột} & \reportcell{tablehead}{Vai trò}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Tệp CSV} & \reportcell{tablehead}{Số dòng} & \reportcell{tablehead}{Số cột} & \reportcell{tablehead}{Vai trò}\\\hline
+\endhead
+games\_\allowbreak merged.csv & 63.703 & 30 & Nguồn cho ngày, mùa giải và Fact \\\hline
+teams\_\allowbreak merged.csv & 30 & 11 & Danh mục đội và thông tin sân \\\hline
+players\_\allowbreak merged.csv & 4.831 & 23 & Danh mục và hồ sơ cầu thủ \\\hline
+player\_\allowbreak game.csv & 616.542 & 3 & Liên kết nhận diện cầu thủ trong trận \\\hline
+\end{longtable}
+\endgroup
+
+CSV trận đấu có 12.398 ngày khác nhau, từ 26/11/1946 đến 12/06/2023, và 152 mã mùa giải. DimDate chỉ chứa những ngày có trận, nên giữa hai mốc trên có nhiều ngày không có dòng tương ứng.
+\subsection{Mô tả chi tiết các cột thuộc tính sử dụng}
+Kiểu dữ liệu trong các bảng dưới mô tả nội dung CSV. Kiểu SQL của từng cột trong kho nằm ở mục 1.3.2.
+
+\subsubsection{Tệp teams\_merged.csv}
+
+\begingroup\small
+\begin{longtable}{|p{0.29\linewidth}|p{0.20\linewidth}|p{0.43\linewidth}|}
+\caption{Cấu trúc teams\_merged.csv.}\\
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endhead
+team\_\allowbreak id & BIGINT & Mã định danh duy nhất của đội bóng (Primary Key). \\\hline
+full\_\allowbreak name & VARCHAR & Tên đầy đủ chính thức của đội (vd: Los Angeles Lakers). \\\hline
+abbreviation & VARCHAR(5) & Tên viết tắt chuẩn của đội (vd: LAL, GSW, BOS). \\\hline
+city & VARCHAR & Thành phố nơi đội bóng đặt trụ sở sân nhà (vd: Los Angeles). \\\hline
+state & VARCHAR & Bang trực thuộc tại Mỹ. \\\hline
+year\_\allowbreak founded & FLOAT/INT & Năm thành lập đội bóng (vd: 1946, 1948). \\\hline
+arena & VARCHAR & Tên nhà thi đấu / Sân vận động sân nhà (vd: Crypto.com Arena). \\\hline
+arena\_\allowbreak capacity & FLOAT/INT & Sức chứa khán giả tối đa của nhà thi đấu (chỗ ngồi). \\\hline
+owner & VARCHAR & Chủ sở hữu / Tỷ phú sở hữu nhượng quyền đội bóng. \\\hline
+general\_\allowbreak manager & VARCHAR & Tổng giám đốc điều hành chuyên môn (General Manager - GM). \\\hline
+head\_\allowbreak coach & VARCHAR & Huấn luyện viên trưởng đương nhiệm của đội. \\\hline
+\end{longtable}
+\endgroup
+
+\subsubsection{Tệp players\_merged.csv}
+
+\begingroup\small
+\begin{longtable}{|p{0.29\linewidth}|p{0.20\linewidth}|p{0.43\linewidth}|}
+\caption{Cấu trúc players\_merged.csv.}\\
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endhead
+player\_\allowbreak id & INT & Mã định danh duy nhất của cầu thủ (Primary Key). \\\hline
+full\_\allowbreak name & VARCHAR & Họ và tên đầy đủ của cầu thủ (vd: Michael Jordan). \\\hline
+is\_\allowbreak active & SMALLINT & Cờ trạng thái thi đấu (1 = Còn thi đấu, 0 = Đã giải nghệ). \\\hline
+birthdate & TIMESTAMP & Ngày tháng năm sinh của cầu thủ. \\\hline
+school & VARCHAR & Trường đại học/cao đẳng từng thi đấu trước khi vào NBA. \\\hline
+country & VARCHAR & Quốc tịch hoặc quốc gia nơi cầu thủ sinh ra. \\\hline
+height & VARCHAR & Chiều cao theo hệ đo lường Mỹ (Feet-Inches, vd: 6-6 \textasciitilde{} 198cm). \\\hline
+weight & FLOAT & Cân nặng đo bằng Pounds (lbs). \\\hline
+season\_\allowbreak exp & FLOAT & Số năm kinh nghiệm thi đấu chuyên nghiệp tại NBA. \\\hline
+jersey & VARCHAR & Số áo thi đấu trên sân (vd: 23, 24, 30). \\\hline
+position & VARCHAR & Vị trí thi đấu trên sân: Guard, Forward, Center. \\\hline
+from\_\allowbreak year & FLOAT & Năm đầu tiên chính thức ra sân tại NBA (Rookie year). \\\hline
+to\_\allowbreak year & FLOAT & Năm cuối cùng còn thi đấu tại NBA. \\\hline
+draft\_\allowbreak season & FLOAT & Mùa giải diễn ra kỳ tuyển chọn tân binh. \\\hline
+draft\_\allowbreak round\_\allowbreak num & FLOAT & Số thứ tự vòng tuyển chọn (Round 1, Round 2). \\\hline
+draft\_\allowbreak round\_\allowbreak pick & FLOAT & Lượt chọn trong vòng. \\\hline
+draft\_\allowbreak overall\_\allowbreak pick & FLOAT & Thứ tự chọn tổng thể toàn kỳ Draft (Pick \#1 là Trạng nguyên). \\\hline
+draft\_\allowbreak college\_\allowbreak or\_\allowbreak org & VARCHAR & Trường hoặc CLB đào tạo trước khi vào NBA. \\\hline
+draft\_\allowbreak org\_\allowbreak type & VARCHAR & Loại hình tổ chức (College/University, International...). \\\hline
+height\_\allowbreak w\_\allowbreak shoes & FLOAT & Chiều cao khi đi giày thi đấu (Inches). \\\hline
+wingspan & FLOAT & Sải tay (khoảng cách 2 đầu ngón tay khi dang ngang, Inches). \\\hline
+max\_\allowbreak vertical\_\allowbreak leap & FLOAT & Độ cao bật nhảy tối đa có bước đà (Inches). \\\hline
+bench\_\allowbreak press & FLOAT & Số lần đẩy tạ nằm mức chuẩn 185 lbs (\textasciitilde{}84 kg). \\\hline
+\end{longtable}
+\endgroup
+
+\subsubsection{Tệp games\_merged.csv}
+
+\begingroup\small
+\begin{longtable}{|p{0.29\linewidth}|p{0.20\linewidth}|p{0.43\linewidth}|}
+\caption{Cấu trúc games\_merged.csv.}\\
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endhead
+game\_\allowbreak id & NVARCHAR & Mã định danh duy nhất của trận đấu (Degenerate Dimension). \\\hline
+game\_\allowbreak date & TIMESTAMP & Ngày và giờ diễn ra trận đấu. \\\hline
+season\_\allowbreak id & INT & Mã mùa giải (vd: 22022 là Regular Season mùa 2022-23). \\\hline
+season\_\allowbreak type & VARCHAR & Loại mùa giải: Regular Season, Playoffs, Pre Season. \\\hline
+team\_\allowbreak id\_\allowbreak home & BIGINT & Mã đội Chủ nhà (\_\allowbreak home). \\\hline
+team\_\allowbreak id\_\allowbreak away & BIGINT & Mã đội Khách (\_\allowbreak away). \\\hline
+wl\_\allowbreak home / \_\allowbreak away & VARCHAR(1) & Kết quả trận đấu: W (Thắng), L (Thua). \\\hline
+pts\_\allowbreak home / \_\allowbreak away & FLOAT & Điểm ghi được của từng đội. \\\hline
+plus\_\allowbreak minus\_\allowbreak home / \_\allowbreak away & INT & Chênh lệch điểm giữa hai đội. \\\hline
+fgm\_\allowbreak home / \_\allowbreak away & FLOAT & Field Goals Made (Ném rổ trúng). \\\hline
+fga\_\allowbreak home / \_\allowbreak away & FLOAT & Field Goals Attempted (Số lần dứt điểm). \\\hline
+fg3m\_\allowbreak home / \_\allowbreak away & FLOAT & 3-Point Made (Ném 3 điểm trúng). \\\hline
+fg3a\_\allowbreak home / \_\allowbreak away & FLOAT & 3-Point Attempted (Số lần ném 3 điểm). \\\hline
+reb\_\allowbreak home / \_\allowbreak away & FLOAT & Total Rebounds (Tổng bắt bóng bật bảng). \\\hline
+ast\_\allowbreak home / \_\allowbreak away & FLOAT & Assists (Số pha kiến tạo ghi điểm). \\\hline
+tov\_\allowbreak home / \_\allowbreak away & FLOAT & Turnovers (Số lần làm mất bóng). \\\hline
+pts\_\allowbreak paint\_\allowbreak home / \_\allowbreak away & FLOAT & Points in the Paint (Điểm vùng cận rổ). \\\hline
+pts\_\allowbreak fb\_\allowbreak home / \_\allowbreak away & FLOAT & Fast Break Points (Điểm phản công nhanh). \\\hline
+\end{longtable}
+\endgroup
+
+\subsubsection{Tệp player\_game.csv}
+
+\begingroup\small
+\begin{longtable}{|p{0.29\linewidth}|p{0.20\linewidth}|p{0.43\linewidth}|}
+\caption{Cấu trúc player\_game.csv.}\\
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endfirsthead
+\hline \reportcell{tablehead}{Thuộc tính} & \reportcell{tablehead}{Kiểu nguồn} & \reportcell{tablehead}{Ý nghĩa}\\\hline
+\endhead
+game\_\allowbreak id & NVARCHAR(30) & Mã trận đấu NBA diễn ra sự kiện. \\\hline
+player\_\allowbreak id & INT & Mã định danh duy nhất của cầu thủ tham gia trận đấu. \\\hline
+team\_\allowbreak id & BIGINT & Mã đội bóng mà cầu thủ khoác áo trong trận đấu này. \\\hline
+\end{longtable}
+\endgroup

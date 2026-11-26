@@ -1,0 +1,30 @@
+\chapter{TỔNG KẾT}
+\section{Kết quả đạt được}
+\begin{itemize}
+\item Thiết kế kho dữ liệu NBA\_DW theo lược đồ hình sao từ 16 tệp CSV gốc (63.703 trận).
+\item Thực hiện quy trình ETL trên SSIS và kiểm tra số dòng, khóa tham chiếu sau khi nạp.
+\item Xây dựng khối OLAP trên SSAS với 13 độ đo tính toán; hoàn thành 15 truy vấn bằng Cube Browser, Excel PivotTable và MDX.
+\item Thiết lập sáu báo biểu trên Power BI và Google Data Studio có phân nhóm theo miền, phân khu.
+\item Áp dụng Logistic Regression (Accuracy 91,11\%), LightGBM (MAE 3,41 điểm) cho phân tích sau trận và LSTM (Accuracy 60,48\%) cho dự báo trước trận.
+\end{itemize}
+
+\section{Thuận lợi}
+\begin{itemize}
+\item Bộ dữ liệu đủ từ mùa 1946-47 đến 2022-23, sẵn mã định danh cho trận, đội và cầu thủ.
+\item SQL Server, SSIS, SSAS và Power BI cùng hệ sinh thái Microsoft nên kết nối thuận tiện.
+\end{itemize}
+
+\section{Khó khăn}
+\begin{itemize}
+\item Dữ liệu nguồn thiếu thông tin sân của năm đội và khuyết chỉ số vùng sơn, phản công nhanh.
+\item Mỗi trận sinh hai dòng trong bảng Fact nên công thức MDX, DAX phải tách số lượt và số trận.
+\item Google Data Studio chưa nối thẳng SQL Server cục bộ nên phải đưa dữ liệu lên Google Sheets.
+\end{itemize}
+
+\section{Hướng phát triển}
+\begin{itemize}
+\item Phát triển pipeline thu thập dữ liệu thi đấu thực tế từ các mùa giải mới, kết hợp kiểm tra ràng buộc và bổ sung thông tin sân đấu, diễn biến hiệp đấu cùng thống kê cá nhân cầu thủ để tạo bộ dữ liệu toàn vẹn cho phân tích.
+\item Tự động hóa quy trình nạp tăng dần vào \code{NBA_DW}, mở rộng khối OLAP xuống cấp cầu thủ và đồng bộ dữ liệu trực tuyến cho Power BI, Looker Studio.
+\item Mở rộng phạm vi phân tích trước trận vượt quá 10 trận gần nhất (xét thêm phong độ mùa giải và lịch sử đối đầu), kết hợp đánh giá chất lượng đội hình qua chỉ số cá nhân và cầu thủ vắng mặt.
+\item Theo dõi chất lượng dự báo qua từng giai đoạn mùa giải bằng cách đối chiếu với kết quả thực tế để phát hiện độ lệch và huấn luyện lại mô hình kịp thời.
+\end{itemize}

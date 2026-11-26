@@ -1,0 +1,9 @@
+-- Q07 (bước 1). Độ chính xác ném rổ của từng phân khu trong
+-- Regular Season mùa 2022-23 là bao nhiêu? Đây là cấp tổng hợp
+-- trước khi drill-down đến các đội trong Q07_drilldown.mdx.
+SELECT
+  {[Measures].[FG Accuracy], [Measures].[Is Win]} ON COLUMNS,
+  NON EMPTY [Dim Team].[Team Geography].[Division].Members ON ROWS
+FROM [NBA DW]
+WHERE ([Dim Season].[Season Label].&[2022-23],
+       [Dim Season].[Season Type].&[Regular Season]);

@@ -1,5 +1,7 @@
 # Thực hiện câu 2, 3, 10 bằng SSAS Browser, Excel PivotTable và MDX
 
+Bộ đầy đủ 15 câu MDX hiện nằm trong `08_olap_queries.md` và `src/mdx/Q01.mdx`–`Q15.mdx`; tài liệu này hướng dẫn riêng ba câu 2, 3, 10.
+
 MDX là ngôn ngữ truy vấn cube SSAS. SQL truy vấn các bảng của database quan hệ; MDX truy vấn dimensions, members và measures trong cube. Cả hai có SELECT và FROM nhưng cú pháp và cách tổ chức kết quả khác nhau. [Microsoft: MDX Query Fundamentals](https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/mdx/mdx-query-fundamentals-analysis-services?view=sql-analysis-services-2025)
 
 Hướng dẫn sử dụng tên trong file project đã kiểm tra: cube `NBA DW`, các dimensions `Dim Team`, `Dim Date`, `Dim Season`, `Fact Team Game`, `Opponent`. Kết quả câu 2 đã được đối chiếu với PivotTable trước khi đổi khóa thời gian sang khóa ghép. Bản MDX câu 2 dưới đây đã được cập nhật theo khóa tháng `(year_number, month_number)` hiện tại; cần Deploy/Process bản cấu hình này trước khi chạy. Nếu tên đối tượng trên server đã đổi, kéo tên thực tế từ Metadata vào cửa sổ MDX để thay thế.
@@ -104,69 +106,41 @@ WHERE ([Dim Date].[Year Number].&[2023]);
 
 CrossJoin tạo các tổ hợp phân khu–tháng. Chọn sẵn members trong tập trên hàng tương đương giới hạn phân khu và tháng; WHERE chọn năm 2023. Bộ lọc nhiều tháng vẫn giữ được điểm trung bình riêng từng tháng.
 
-## 3. Câu 3 — Tỷ lệ thắng sân nhà/sân khách của hai miền mùa 2022-23
+## 3. Câu 3 — Ở miền Tây mùa 2022–23, số lượt đội–trận và tỷ lệ thắng thay đổi thế nào khi mở từ miền xuống phân khu rồi bang/tỉnh?
 
-Yêu cầu: nhóm theo Conference và Is Home, mùa thi đấu 2022-23. Season Type giữ All, vì câu gốc không chỉ định Regular Season.
+Dùng `Team Geography`: Conference → Division → State. Season Type giữ All.
 
 ### A. Manual trong Browser
 
-Kéo vào Data:
-
-- Dim Team → Conference.
-- Dimension Fact Team Game → Is Home.
-- Measures → Fact Team Game Count.
-- Measures → Win Rate.
-
-Lưu ý chọn Is Home trong dimension Fact Team Game để phân nhóm; measure Is Home chỉ là tổng cờ sân nhà, không thay thế được thuộc tính này.
-
-Filter:
-
-| Dimension | Hierarchy | Giá trị chọn |
-| --- | --- | --- |
-| Dim Season | Season Label | 2022-23 |
-| Dim Team | Conference | Eastern Conference, Western Conference |
-| Fact Team Game | Is Home | 0, 1 |
-
-Execute Query. Kết quả có tối đa bốn tổ hợp: Đông–khách, Đông–nhà, Tây–khách, Tây–nhà. Is Home = 0 là sân khách; 1 là sân nhà.
+1. Kéo `Dim Team → Conference`, `Measures → Fact Team Game Count` và `Measures → Win Rate` vào Data. Filter Conference = `Western Conference` và `Dim Season → Season Label` = `2022-23`. Execute và quay cấp miền.
+2. Kéo thêm `Dim Team → Division` vào Data dưới Conference. Execute và quay cấp phân khu.
+3. Kéo thêm `Dim Team → State` dưới Division. Execute và quay cấp bang/tỉnh. Nếu Browser có dấu `+`, mở lần lượt hai cấp trong hierarchy.
 
 ### B. PivotTable Excel
 
-| Vùng | Trường | Bộ lọc |
-| --- | --- | --- |
-| Rows | Dim Team.Conference | Eastern Conference, Western Conference |
-| Columns | Fact Team Game.Is Home | 0, 1 |
-| Values | Fact Team Game Count, Win Rate | Win Rate định dạng 0.00% |
-| Filters | Dim Season.Season Label | 2022-23 |
+| Vùng | Trường |
+| --- | --- |
+| Rows | `Dim Team → Conference`, `Division`, `State` theo thứ tự |
+| Columns | Để trống |
+| Values | `Fact Team Game Count`, `Win Rate` |
+| Filters | `Dim Season → Season Label` = `2022-23`; chọn Western Conference ở dropdown Rows |
 
-1. Nhập các trường và bộ lọc như bảng.
-2. Ghi chú 0 = Away, 1 = Home phía trên Pivot.
-3. Để minh họa Pivot, chuyển Is Home sang Rows và Conference sang Columns rồi quan sát bố cục thay đổi; các số liệu ở cùng tổ hợp vẫn giữ nguyên.
-4. Không dùng Show Values As → % of Grand Total để thay Win Rate. Tỷ lệ thắng đã được tính bằng số thắng chia số lượt đội trong phạm vi tương ứng.
+Quay bảng ở cấp Conference, mở xuống Division rồi State. Dùng measure `Win Rate` của cube; không dùng `% of Grand Total`.
 
 ### C. MDX
 
 ```mdx
+WITH
+SET [Conferences] AS
+  {[Dim Team].[Team Geography].[Conference].&[Western Conference]}
 SELECT
-  {
-    [Measures].[Fact Team Game Count],
-    [Measures].[Win Rate]
-  } ON COLUMNS,
-  NON EMPTY
-  CrossJoin(
-    {
-      [Dim Team].[Conference].&[Eastern Conference],
-      [Dim Team].[Conference].&[Western Conference]
-    },
-    {
-      [Fact Team Game].[Is Home].&[0],
-      [Fact Team Game].[Is Home].&[1]
-    }
-  ) ON ROWS
+  {[Measures].[Fact Team Game Count], [Measures].[Win Rate]} ON COLUMNS,
+  NON EMPTY DrilldownLevel(DrilldownLevel([Conferences])) ON ROWS
 FROM [NBA DW]
 WHERE ([Dim Season].[Season Label].&[2022-23]);
 ```
 
-Mùa thi đấu 2022-23 khác năm lịch 2022: sử dụng Season Label ở cả ba cách, không thay bằng Year Number.
+Hai lần `DrilldownLevel` mở Conference → Division → State. So từng cấp trên cùng Season Label; tỷ lệ cấp cha được cube tính lại từ tổng thắng và tổng lượt đội–trận.
 
 ## 4. Câu 10 — Đối đầu Lakers–Celtics trong Playoffs
 
@@ -237,7 +211,7 @@ Kiểm tra: Is Win + Losses phải bằng Fact Team Game Count.
 
 1. Dùng cùng cube đã xử lý, cùng điều kiện và cùng measures.
 2. Câu 2: đối chiếu theo từng Division–Month Number.
-3. Câu 3: đối chiếu theo từng Conference–Is Home.
+3. Câu 3: đối chiếu riêng cấp Conference, Division và State.
 4. Câu 10: đối chiếu ba chỉ số của cùng cặp Lakers–Celtics.
 5. So sánh giá trị trước khi làm tròn nếu cần; Win Rate có thể hiển thị dạng 0–1 hoặc phần trăm tùy định dạng client.
 6. Khi chụp ảnh báo cáo: Browser cần có vùng Filter và kết quả; Excel cần có Filters và Pivot; MDX cần có câu lệnh và kết quả. Ghi số liệu thật sau khi chạy, không suy đoán từ số dòng dự kiến.
