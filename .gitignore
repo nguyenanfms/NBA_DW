@@ -51,6 +51,9 @@ image/ssis/image_names.json
 .idea/
 .claude/
 
+# Local documentation and notes
+documents/
+
 # Screen recordings and database binaries (>100MB exceeds GitHub limit)
 power_bi_video/
 *.mp4
